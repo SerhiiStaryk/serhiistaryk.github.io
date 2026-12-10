@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Grammar B2 — Інтерактивний довідник та тренажер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              cream: '#FAF9F6',
+              ink: '#1E293B',
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body
+    class="bg-cream text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900"
+  >
+    <!-- Mobile Header -->
+    <header
+      class="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between"
+    >
+      <div class="flex items-center gap-2.5">
+        <button
+          id="mobileMenuBtn"
+          class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none"
+          aria-label="Відкрити меню"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+        <span class="font-extrabold text-lg tracking-tight text-slate-900"
+          >Grammar <span class="text-indigo-600">B2</span></span
+        >
+      </div>
+      <div class="flex items-center gap-2">
+        <span
+          id="mobileProgressBadge"
+          class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+          >0/11 вивчено</span
+        >
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Overlay -->
+    <div
+      id="sidebarOverlay"
+      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"
+    ></div>
+
+    <div class="max-w-[1440px] mx-auto flex min-h-screen">
+      <!-- Sidebar Navigation -->
+      <aside
+        id="sidebar"
+        class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out"
+      >
+        <div class="p-5 border-b border-slate-100">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div
+                class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-xs"
+              >
+                B2
+              </div>
+              <div>
+                <h1 class="font-bold text-slate-900 leading-tight">
+                  English Grammar
+                </h1>
+                <p class="text-xs text-slate-500">
+                  Повний конспект та практика
+                </p>
+              </div>
+            </div>
+            <button
+              id="closeSidebarBtn"
+              class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="mt-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div
+              class="flex justify-between items-center text-xs font-medium mb-1.5"
+            >
+              <span class="text-slate-600">Ваш прогрес</span>
+              <span id="progressText" class="text-indigo-600 font-bold"
+                >0% (0/11)</span
+              >
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                id="progressBar"
+                class="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topics List -->
+        <nav id="topicNav" class="flex-1 overflow-y-auto p-3 space-y-1">
+          <!-- Populated by JS -->
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div
+          class="p-4 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between"
+        >
+          <span>Усі 11 модулів курсу</span>
+          <button
+            id="resetProgressBtn"
+            class="text-slate-500 hover:text-rose-600 underline transition-colors"
+          >
+            Скинути
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 min-w-0 flex flex-col">
+        <!-- Top Search & Filter Bar -->
+        <div
+          class="sticky top-0 lg:top-0 z-20 bg-cream/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-4"
+        >
+          <div
+            class="max-w-5xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"
+          >
+            <!-- Search Input -->
+            <div class="relative flex-1">
+              <svg
+                class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Пошук правил, формул, дієслів (напр. 'used to', 'avoid', 'causative')..."
+                class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-2xs"
+              />
+              <button
+                id="clearSearchBtn"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Mode & Quick Filter Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="useItRightFilterBtn"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 transition-colors flex items-center gap-1.5"
+              >
+                <span>💡</span>
+                <span>Усі «Use it right!»</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Content Container -->
+        <div
+          id="contentContainer"
+          class="flex-1 px-4 sm:px-8 py-6 sm:py-8 max-w-5xl mx-auto w-full"
+        >
+          <!-- Rendered via JavaScript -->
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
