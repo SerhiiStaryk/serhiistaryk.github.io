@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Functional Language B2 — Інтерактивний довідник і тренажер</title>
+    <style>
+      :root {
+        --bg: #f6f8fc;
+        --surface: #ffffff;
+        --surface-alt: #f0f4fa;
+        --text: #162033;
+        --muted: #556582;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #e0ecff;
+        --accent: #0d9488;
+        --accent-soft: #ccfbf1;
+        --border: #dde4f0;
+        --shadow: 0 6px 24px rgba(22, 32, 51, 0.06);
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter,
+          Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 20px;
+      }
+
+      .header-inner {
+        max-width: 1380px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 6px 10px;
+        border-radius: 10px;
+        letter-spacing: 0.04em;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 420px;
+        justify-content: flex-end;
+      }
+
+      .search-box {
+        position: relative;
+        flex: 1 1 240px;
+        max-width: 380px;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 9px 14px 9px 36px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.95rem;
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .search-box input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 0.9rem;
+        pointer-events: none;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn:hover {
+        background: var(--surface-alt);
+        border-color: #c8d3e6;
+      }
+
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .btn.primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn.active-toggle {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: #0f766e;
+      }
+
+      .layout {
+        max-width: 1380px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 24px;
+        padding: 22px 20px 60px;
+        align-items: start;
+      }
+
+      aside.sidebar {
+        position: sticky;
+        top: 78px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        box-shadow: var(--shadow);
+        max-height: calc(100vh - 98px);
+        overflow-y: auto;
+      }
+
+      .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 0 4px;
+      }
+
+      .sidebar-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .progress-pill {
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      .nav-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .nav-item a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        text-decoration: none;
+        color: var(--text);
+        font-size: 0.88rem;
+        transition: background 0.15s;
+      }
+
+      .nav-item a:hover {
+        background: var(--surface-alt);
+      }
+
+      .nav-item a.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      .nav-check {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+
+      main.content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .stat-value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-top: 2px;
+      }
+
+      .class-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        box-shadow: var(--shadow);
+        scroll-margin-top: 84px;
+      }
+
+      .class-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .class-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .class-num {
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 4px 10px;
+        border-radius: 8px;
+      }
+
+      .class-card h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .learned-btn {
+        font-size: 0.82rem;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .learned-btn.is-learned {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: #0f766e;
+      }
+
+      .group-block {
+        margin-bottom: 18px;
+      }
+
+      .group-block:last-child {
+        margin-bottom: 0;
+      }
+
+      .group-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 10px;
+      }
+
+      .phrases-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 10px;
+      }
+
+      .phrase-item {
+        background: var(--surface-alt);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 10px 13px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      .phrase-item:hover {
+        border-color: #cbd7ec;
+        background: #e9effa;
+      }
+
+      .phrase-main {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      .phrase-example {
+        margin-top: 5px;
+        padding-top: 5px;
+        border-top: 1px dashed #cbd5e1;
+        font-size: 0.86rem;
+        color: #334155;
+      }
+
+      body.hide-examples .phrase-example {
+        filter: blur(5px);
+        user-select: none;
+        cursor: pointer;
+      }
+
+      body.hide-examples .phrase-example.revealed {
+        filter: none;
+        user-select: auto;
+      }
+
+      .pairs-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+        margin-top: 6px;
+      }
+
+      .pairs-table th,
+      .pairs-table td {
+        border: 1px solid var(--border);
+        padding: 9px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .pairs-table th {
+        background: var(--surface-alt);
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      body.hide-examples .pairs-table td.example-cell {
+        filter: blur(5px);
+        cursor: pointer;
+      }
+
+      body.hide-examples .pairs-table td.example-cell.revealed {
+        filter: none;
+      }
+
+      .email-box {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 0.92rem;
+      }
+
+      .email-question {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+
+      .email-line {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 8px;
+        padding: 3px 0;
+      }
+
+      .email-line-num {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        display: none;
+      }
+
+      /* Quiz Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        background: var(--surface);
+        border-radius: 16px;
+        max-width: 620px;
+        width: 100%;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      }
+
+      .modal-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .modal-top h3 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .quiz-meta {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .quiz-prompt {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+
+      .quiz-options {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 16px;
+      }
+
+      .quiz-opt {
+        text-align: left;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        cursor: pointer;
+        font-size: 0.93rem;
+        transition: all 0.15s;
+      }
+
+      .quiz-opt:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .quiz-opt.correct {
+        background: #dcfce7;
+        border-color: #16a34a;
+        color: #14532d;
+        font-weight: 600;
+      }
+
+      .quiz-opt.wrong {
+        background: #fee2e2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        aside.sidebar {
+          position: static;
+          max-height: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-badge">B2 ENGLISH</span>
+          <h1>Functional Language</h1>
+        </div>
+        <div class="controls">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Пошук фраз, тем або прикладів..."
+              aria-label="Пошук"
+            />
+          </div>
+          <button
+            id="toggleExamplesBtn"
+            class="btn"
+            type="button"
+            title="Приховати/показати приклади для самоперевірки"
+          >
+            👁️ Приклади
+          </button>
+          <button id="openQuizBtn" class="btn primary" type="button">
+            🎯 Міні-квіз
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Розділи курсу</span>
+          <span id="progressBadge" class="progress-pill">0 / 0</span>
+        </div>
+        <ul id="navList" class="nav-list"></ul>
+      </aside>
+
+      <main class="content">
+        <section class="stats-bar" aria-label="Статистика">
+          <div class="stat-card">
+            <div class="stat-label">Усього класів у документі</div>
+            <div id="totalClassesStat" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Вивчено розділів</div>
+            <div id="learnedClassesStat" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Показано розділів</div>
+            <div id="visibleClassesStat" class="stat-value">0</div>
+          </div>
+        </section>
+
+        <div id="classesContainer"></div>
+        <div id="emptyState" class="empty-state">
+          Нічого не знайдено за вашим запитом. Спробуйте змінити ключове слово
+          або очистити пошук.
+        </div>
+      </main>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div
+      id="quizModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quizTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-top">
+          <h3 id="quizTitle">Перевірка знань: Functional Language (B2)</h3>
+          <button id="closeQuizBtn" class="btn" type="button">✕</button>
+        </div>
+        <div id="quizMeta" class="quiz-meta"></div>
+        <div id="quizPrompt" class="quiz-prompt"></div>
+        <div id="quizOptions" class="quiz-options"></div>
+        <div class="modal-footer">
+          <span id="quizScore" class="quiz-meta" style="margin: 0"></span>
+          <button
+            id="nextQuizBtn"
+            class="btn primary"
+            type="button"
+            style="display: none"
+          >
+            Наступне питання →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Дані з прикріпленого документа "Function Language B2.docx"
+      const FUNCTIONAL_DATA = [
+        {
+          id: 'class-1',
+          num: 'Class 1',
+          title: 'Make a good first impression',
+          groups: [
+            {
+              subtitle: 'Break the ice',
+              items: [
+                { phrase: 'Hi, I’m from [Ukraine]. How about you?' },
+                { phrase: 'Hi, I’m [Dan]. What brings you here?' },
+                { phrase: 'I don’t think we’ve met – I’m [Anna].' },
+                { phrase: 'Is this your first time here?' },
+                {
+                  phrase:
+                    'That’s a wonderful [book] you have. How do you like it so far?',
+                },
+                { phrase: 'How are you doing today?' },
+              ],
+            },
+            {
+              subtitle: 'Try to find out what you have in common',
+              items: [
+                { phrase: 'Do you live near here?' },
+                { phrase: 'How long have you lived/worked here?' },
+                { phrase: 'Are you into [sport]?' },
+                { phrase: 'What kind of sport / movies / music are you into?' },
+                { phrase: 'Do you collect anything?' },
+              ],
+            },
+            {
+              subtitle: 'Sound interested in the other person',
+              items: [
+                { phrase: 'I know what you mean.' },
+                { phrase: 'Oh, I see.' },
+                { phrase: 'Are you? / Did you? / Have you?' },
+                { phrase: 'That’s interesting.' },
+                { phrase: 'Really? Tell me more about it!' },
+                { phrase: 'Wow! That’s amazing!' },
+                { phrase: 'No way!' },
+              ],
+            },
+            {
+              subtitle: 'Finish the conversation politely',
+              items: [
+                { phrase: 'I had a wonderful time. See you around!' },
+                { phrase: 'I’m sorry, I really have to go.' },
+                { phrase: 'Hope to see you again!' },
+                { phrase: 'It was nice seeing you, take care!' },
+                { phrase: 'It’s been good talking to you!' },
+                {
+                  phrase:
+                    'Hey guys. Sorry, but I have to run. It was great chatting with you all.',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-2',
+          num: 'Class 2',
+          title: 'Describe personality',
+          groups: [
+            {
+              subtitle: 'Structures & Examples',
+              type: 'pairs',
+              headers: ['Pattern / Phrase', 'Example'],
+              rows: [
+                [
+                  'I consider myself/him/her to be ...',
+                  'I consider myself to be an easy-going person.',
+                ],
+                [
+                  'I would like to think that I’m ...',
+                  'I would like to think that I’m a very creative person.',
+                ],
+                ['I guess I’m ...', 'I guess I’m rather open-minded'],
+                [
+                  'Most of the time I’m / she’s / he’s ....',
+                  'Most of the time I’m a calm person.',
+                ],
+                [
+                  'Some would say I’m / she’s / he’s ... but I think that ...',
+                  'Some would say he’s a bit grumpy but I think that he’s just introverted.',
+                ],
+                ['I’d say he/she is ...', 'I’d say she is quite laid-back.'],
+                [
+                  'As a rule, I’m/he’s/she’s ...',
+                  'As a rule, I’m pretty competitive.',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-3',
+          num: 'Class 3',
+          title: 'Give advice and make suggestions',
+          groups: [
+            {
+              subtitle: 'Structures & Examples',
+              type: 'pairs',
+              headers: ['Structure', 'Example'],
+              rows: [
+                [
+                  'If I were you, I’d ...',
+                  'If I were you, I’d invite her for dinner.',
+                ],
+                [
+                  'If you ask me, I’ll / I’d ...',
+                  'If you ask me, I’ll avoid seeing her.',
+                ],
+                ['Try + Ving', 'Try telling them how you really feel.'],
+                [
+                  'Have you thought of + Ving',
+                  'Have you thought of texting him?',
+                ],
+                [
+                  'Why don’t you + V1...?',
+                  'Why don’t you invite him to go to the cinema with you?',
+                ],
+                ['How about + Ving ?', 'How about ordering some drinks?'],
+                ['Take my advice, ...', 'Take my advice - accept this offer.'],
+                ['You should / could + V1', 'You should choose what you like.'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-4',
+          num: 'Class 4',
+          title: 'Speculating',
+          groups: [
+            {
+              subtitle: 'Sure about the answer',
+              items: [
+                { phrase: 'Obviously' },
+                { phrase: 'Clearly' },
+                { phrase: "I'm pretty confident that" },
+                { phrase: 'I know for a fact' },
+                { phrase: "I'm positive" },
+              ],
+            },
+            {
+              subtitle: 'Not sure about the answer',
+              items: [
+                { phrase: 'Seems like' },
+                { phrase: 'I suppose' },
+                { phrase: 'Could it possibly be' },
+                { phrase: "I'm not sure exactly" },
+                { phrase: 'I guess it could' },
+                { phrase: 'I get the impression' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-5',
+          num: 'Class 5',
+          title: 'Describe procedures',
+          groups: [
+            {
+              subtitle: 'Key expressions',
+              items: [
+                { phrase: 'The goal / point / aim is to ...' },
+                { phrase: 'It requires + a noun / Ving ...' },
+                { phrase: 'First, ... Next, ... Then, ... Finally, ...' },
+                { phrase: 'Having + V3/ed ... , the next step is to ...' },
+                { phrase: 'What you have to do is ...' },
+              ],
+            },
+            {
+              subtitle: 'Examples',
+              items: [
+                {
+                  phrase:
+                    'The aim of the game is to score more goals than the other team.',
+                },
+                { phrase: 'It requires (having) good communication skills.' },
+                {
+                  phrase:
+                    'First, you take the ball, then, you throw it to your teammate and finally, the ball is thrown into the basket.',
+                },
+                {
+                  phrase:
+                    'Having inserted the memory stick, the next step is to scan it with an antivirus program.',
+                },
+                { phrase: 'What you have to do is run as fast as you can.' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-6',
+          num: 'Class 6',
+          title: 'Give tips on how to...',
+          groups: [
+            {
+              subtitle: 'Structures & Examples',
+              type: 'pairs',
+              headers: ['Phrase / Structure', 'Example'],
+              rows: [
+                [
+                  'start by + Ving',
+                  'When you need to stop bleeding, start by assessing the severity of the situation.',
+                ],
+                [
+                  'Make sure you + V1',
+                  'Make sure you rinse soap out of the wound to prevent irritation.',
+                ],
+                [
+                  'Be particularly careful if',
+                  'Be particularly careful if you suspect internal bleeding.',
+                ],
+                [
+                  'avoid+ Ving',
+                  'By all means, avoid panicking and trying to set fractures and breaks by yourself.',
+                ],
+                [
+                  "if you don't.., you might ...",
+                  "Remember: if you don't proceed with care, you might make the injury worse.",
+                ],
+                [
+                  "Don't try to ...",
+                  "Don't try to realign the bone or push a bone that's sticking out back in.",
+                ],
+                [
+                  'try + Ving',
+                  'Try applying a splint to the area above and below the fracture site.',
+                ],
+                [
+                  'It’s important to+ V1',
+                  'It’s important to learn the elementary skills required to provide first aid response.',
+                ],
+                [
+                  "Don't forget to+ V1",
+                  "Don't forget to pat yourself on the back for a job well done!",
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-7',
+          num: 'Class 7',
+          title: 'Talk about your preferences',
+          groups: [
+            {
+              subtitle: 'General & Specific / Hypothetical preferences',
+              items: [
+                {
+                  phrase: 'General situation: prefer + Ving',
+                  example: 'I prefer working at an office to working at home.',
+                },
+                {
+                  phrase:
+                    'Specific and / or hypothetical situation: would rather',
+                  example:
+                    'I’d rather work for a well-established corporation with a good work environment.',
+                },
+                {
+                  phrase:
+                    'Specific and / or hypothetical situation: would rather not',
+                },
+                {
+                  phrase:
+                    'Specific and / or hypothetical situation: would prefer',
+                  example: 'I’d prefer to order some food to the office today.',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-8',
+          num: 'Class 8',
+          title: 'Writing an email of application',
+          groups: [
+            {
+              subtitle: 'Sample Email & Discussion',
+              type: 'email',
+              question:
+                'Read the email of application. Do you think this person would be good for this job? Why? / Why not?',
+              lines: [
+                'Dear Mr. Meyers,',
+                'I am writing to apply for the senior sales executive position at Meyers & Sons listed on CareerBuilder.com. As requested, I am attaching a completed job application, my CV, and two letters of reference.',
+                'I have fifteen years of professional experience in sales in a variety of positions of increasing responsibility, and I am looking for a new challenge. With my extensive background and proven track record in sales, I am an excellent fit for this position.',
+                'In my most recent role as the head of sales at Bringham Co., I am managing a dozen high profile accounts which bring in roughly 75% of company profits. I have also taken the lead on planning and executing business strategies, building relationships with key customers and attracting new business. In addition to that, I am in charge of mentoring newly recruited sales team members.',
+                'Here are my major strengths that make me a very competitive candidate for this position:\n— I have superior analytical skills and a firm grasp on the industry and latest market trends. To illustrate: e.g., my thorough risk assessment of supporting fair trade practices in rural Kenya has saved Bringham Co. $2.5 mln in legal expenses;\n— I excel at identifying new business opportunities with current and prospective customers. In the last year alone, I have single-handedly recruited twenty-three new clients for the firm;\n— I strive for continued excellence in customer service. Case in point: zero customer complaints in five years;\n— I stay ahead of the curve by regularly attending educational workshops, reviewing professional publications, benchmarking state-of-the-art practices, and participating in professional societies;\n— I possess strong leadership abilities, high integrity, and a “can-do” attitude.',
+                'Please see my CV for additional information on my qualifications and experience. If you have any further questions, please contact me at deborahchanning@in.mail.com.',
+                'Thank you for your time and consideration. I look forward to speaking with you about this employment opportunity.',
+                'Yours sincerely,\nDeborah Channing',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-9',
+          num: 'Class 9',
+          title: 'Wishes and regrets',
+          groups: [
+            {
+              subtitle: 'Patterns & Examples',
+              type: 'pairs',
+              headers: ['Function & Grammar', 'Example'],
+              rows: [
+                [
+                  'Expressing regret: Regret + Ving',
+                  "I regret not listening to my parents' advice.",
+                ],
+                [
+                  'Expressing something you regret and want to change in the present: I wish / If only + Past Simple',
+                  'I wish we lived somewhere warmer!',
+                ],
+                [
+                  'Expressing something you regret and want to change in the past: I wish / If only + Past Perfect',
+                  'If only I hadn’t left the car keys there!',
+                ],
+                [
+                  'Express something you want others to change: I wish / If only + would',
+                  'I wish you would stop complaining all the time!',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-10',
+          num: 'Class 10',
+          title: 'Talk about achievements and success',
+          groups: [
+            {
+              subtitle: 'Talking about success and achievements',
+              items: [
+                { phrase: 'I took on the challenge of …' },
+                { phrase: 'I’m grateful/ thankful /happy/delighted that …' },
+                { phrase: 'I(’ve) worked really hard to … / for it.' },
+                { phrase: 'I made the most of the chance to ...' },
+                { phrase: 'I’m really proud of …' },
+                { phrase: 'I’m determined to succeed in …' },
+                { phrase: 'I’ve gained valuable experience by ...' },
+                { phrase: 'I persevered through ...' },
+                { phrase: 'I’m thrilled that I’ve achieved …' },
+              ],
+            },
+            {
+              subtitle: 'Talking about failures',
+              items: [
+                { phrase: 'I faced setbacks when …' },
+                { phrase: 'I fell short of …' },
+                { phrase: 'I learned a hard lesson from ...' },
+                { phrase: 'I struggled to ...' },
+                { phrase: 'I regret that I couldn’t … / I regret (not) Ving' },
+                { phrase: 'I didn’t manage to achieve…' },
+                { phrase: 'I wish I had handled ... differently.' },
+                { phrase: 'I missed the opportunity to ...' },
+                { phrase: 'I made a mistake by …' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-12',
+          num: 'Class 12',
+          title: 'Tell a plot and recommend a book/film',
+          groups: [
+            {
+              subtitle: 'Introducing a recommendation',
+              items: [
+                {
+                  phrase:
+                    "If you're looking for something exciting, you should definitely check out…",
+                },
+                { phrase: 'I highly recommend this book/film because…' },
+                { phrase: 'This is a must-read/must-watch if you like..' },
+                { phrase: 'You might enjoy this if you’re into...' },
+              ],
+            },
+            {
+              subtitle: 'Describing the book/film',
+              items: [
+                {
+                  phrase:
+                    'The plot is really gripping and keeps you on edge / predictable.',
+                },
+                {
+                  phrase:
+                    'The special effects/scenes are absolutely spectacular / over-the-top.',
+                },
+                { phrase: 'It has a quality cast. / It was miscast.' },
+                {
+                  phrase:
+                    'The main characters are well-written / poorly developed.',
+                },
+                { phrase: 'The story is set in Jamaica.' },
+                {
+                  phrase:
+                    'The director’s / writer’s take on … is absolutely remarkable / a bit off.',
+                },
+                {
+                  phrase:
+                    'The book/film is very imaginative and original / dull and repetitive.',
+                },
+              ],
+            },
+            {
+              subtitle: 'Comparing to other works',
+              items: [
+                { phrase: "It's just as good as… / not nearly as good as …" },
+                { phrase: "If you liked …, you'll love this one." },
+                { phrase: 'It’s similar to…, but it feels more…' },
+              ],
+            },
+            {
+              subtitle: 'Highlighting strengths',
+              items: [
+                {
+                  phrase:
+                    'One of the best / worst things about this book/film is…',
+                },
+                { phrase: 'What I really liked / disliked about it was...' },
+                { phrase: 'It stands out because of the…' },
+                { phrase: 'The author/director does a fantastic job of...' },
+              ],
+            },
+            {
+              subtitle: 'Encouraging someone to read/watch it',
+              items: [
+                { phrase: 'You won’t be disappointed!' },
+                { phrase: 'Trust me, it’s worth it / your time.' },
+                { phrase: 'Give it a try – you won’t regret it.' },
+                {
+                  phrase:
+                    'It’s one of those books/films that you’ll keep thinking about.',
+                },
+                {
+                  phrase: 'I couldn’t put it down / I couldn’t stop watching!',
+                },
+                { phrase: 'Expect your mind to be blown.' },
+              ],
+            },
+            {
+              subtitle: 'Expressing disappointment',
+              items: [
+                { phrase: "It really wasn't worth the hype." },
+                { phrase: 'I expected more from it, to be honest.' },
+                { phrase: 'It didn’t meet my expectations at all.' },
+                { phrase: "I'd skip this one if I were you." },
+                { phrase: "I wouldn't waste my time on it." },
+                { phrase: "It's definitely not a movie I'd watch again." },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-13',
+          num: 'Class 13',
+          title: 'Describe art',
+          groups: [
+            {
+              subtitle: 'Expressions',
+              items: [
+                { phrase: 'Open to interpretation' },
+                { phrase: 'There’s no predefined meaning' },
+                { phrase: 'Makes a powerful statement' },
+                { phrase: 'Not what it seems' },
+                { phrase: 'There’s a second layer' },
+                { phrase: 'Leaves me confused' },
+                { phrase: 'Pushes the boundaries' },
+                { phrase: 'Blows my mind' },
+                { phrase: 'Shakes you to the core' },
+                { phrase: 'Get the kick out of it' },
+                { phrase: 'Color me impressed' },
+                { phrase: 'Give a standing ovation' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-14',
+          num: 'Class 14',
+          title: 'Give opinion',
+          groups: [
+            {
+              subtitle: 'Giving opinion',
+              items: [
+                { phrase: 'Here’s the thing' },
+                { phrase: 'As far as I’m concerned' },
+                { phrase: 'There is this growing conviction' },
+                { phrase: 'It goes without saying' },
+                { phrase: 'It seems that' },
+              ],
+            },
+            {
+              subtitle: 'Expressing agreement',
+              items: [
+                { phrase: 'Absolutely/ Exactly' },
+                { phrase: 'I see exactly what you mean,' },
+                { phrase: 'That’s exactly the point' },
+                { phrase: 'That’s convincing' },
+                { phrase: 'I have no objection,' },
+                { phrase: 'I am with you on this' },
+              ],
+            },
+            {
+              subtitle: 'Expressing disagreement',
+              items: [
+                { phrase: "I don't think that's quite right," },
+                { phrase: "That's not always true" },
+                { phrase: 'I don’t know about that.' },
+                { phrase: 'I think otherwise,' },
+                { phrase: 'I take a different view,' },
+                { phrase: 'Nonsense!' },
+                { phrase: 'You’ve got to be kidding' },
+                {
+                  phrase: "Sure, that's one way of looking at it, however...,",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-15',
+          num: 'Class 15',
+          title: 'Passive Voice. Using Linkers',
+          groups: [
+            {
+              subtitle: 'Passive Voice Forms (be + past participle V3/ed)',
+              type: 'pairs',
+              headers: ['Tense / Form', 'Structure'],
+              rows: [
+                ['General rule', 'be + past participle (V3/ed)'],
+                ['Simple — Past', 'was / were + V3/ed'],
+                ['Simple — Present', 'am/is/are + V3/ed'],
+                ['Simple — Future', 'will be + V3/ed'],
+                ['Continuous — Past', 'was/were being + V3/ed'],
+                ['Continuous — Present', 'am/is/are being + V3/ed'],
+                ['Perfect — Past', 'had been + V3/ed'],
+                ['Perfect — Present', 'have/has been + V3/ed'],
+                ['Passive Gerund', 'being + V3/ed'],
+                ['Passive Infinitive', 'to be + V3/ed'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-16',
+          num: 'Class 16',
+          title: 'Describe habits',
+          groups: [
+            {
+              subtitle: 'Present Habits & Past Habits',
+              type: 'pairs',
+              headers: ['Structure / Time', 'Details & Examples'],
+              rows: [
+                ['+ (to) V (Present Habits)', 'x'],
+                [
+                  '+ (to) V (Past Habits — Used to)',
+                  'As a child, I used to study hard to get good grades.',
+                ],
+                [
+                  '+ (to) V (Past Habits — Would)',
+                  'My friends and I would steel apples from our neighbor’s garden.',
+                ],
+                [
+                  '+ Ving / N (Present — Be used to)',
+                  'I am used to living in cold climate.',
+                ],
+                [
+                  '+ Ving / N (Present — Get used to)',
+                  'It’s hard to get used to such changes.',
+                ],
+                [
+                  '+ Ving / N (Present — Start / Quit)',
+                  'I would love to quit feeing sorry about what happened.',
+                ],
+                [
+                  '+ Ving / N (Past — Be used to)',
+                  'She wasn’t used to staying in such luxurious hotels.',
+                ],
+                [
+                  '+ Ving / N (Past — Got used to / Started / Quit)',
+                  'Got used to; Started: He recently started training for the marathon.; Quit',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-17',
+          num: 'Class 17',
+          title: 'Give news',
+          groups: [
+            {
+              subtitle: 'Giving good news',
+              items: [
+                { phrase: 'We are really happy to inform you...' },
+                { phrase: 'Can you believe it?' },
+                { phrase: 'You’ll never guess what (happened)...' },
+                { phrase: 'Are you sitting down?' },
+                { phrase: 'I’ve got some amazing news for you...' },
+              ],
+            },
+            {
+              subtitle: 'Giving bad news',
+              items: [
+                { phrase: 'I need to warn you that I have some bad news...' },
+                { phrase: 'I’m sorry to spring this on you like this..' },
+                { phrase: 'I’m afraid...' },
+                { phrase: 'I really don’t know how to say it but...' },
+                { phrase: 'I’m sorry I have to tell you that...' },
+                { phrase: 'I’m afraid I’ve got some bad news..' },
+              ],
+            },
+            {
+              subtitle: 'Responding to news',
+              items: [
+                { phrase: 'I’m thrilled to hear that!' },
+                { phrase: 'That’s so great!' },
+                { phrase: 'Well done!' },
+                { phrase: 'I know how you must be feeling.' },
+                { phrase: 'Oh, no, that stinks!' },
+                { phrase: 'How come?' },
+                { phrase: 'Really? Are you serious?' },
+                { phrase: 'I’m terribly sorry to hear that.' },
+                { phrase: 'That must be so frustrating.' },
+                { phrase: 'How sad.' },
+                { phrase: 'Sounds great!' },
+                { phrase: 'Congratulations!' },
+                { phrase: 'I’m so happy for you!' },
+                { phrase: 'That’s unfortunate.' },
+                { phrase: 'Wow, that’s awesome!' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-18',
+          num: 'Class 18',
+          title: 'Emphasizing',
+          groups: [
+            {
+              subtitle: 'Ways to emphasize',
+              type: 'pairs',
+              headers: ['Technique', 'Forms & Examples'],
+              rows: [
+                [
+                  'Intensifying adjectives',
+                  'so, really, very, totally, absolutely',
+                ],
+                ['Putting emphasis on a noun', 'such (a / an)'],
+                [
+                  'A question with an emphasis',
+                  'Wh- on earth...? Wh- the hell / heck / f*ck...? — What the heck are you talking about?',
+                ],
+                [
+                  'Putting emphasis on a verb',
+                  "Do / does / did in an affirmative sentence — I did give you your money back! Don't you remember?",
+                ],
+                [
+                  'Other ways to add emphasis',
+                  "Intonation; Exclamation point; There's no way... — There’s no way I’m paying for this soup!",
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-19',
+          num: 'Class 19',
+          title: 'Compare and contrast',
+          groups: [
+            {
+              subtitle: 'Structures & Examples',
+              type: 'pairs',
+              headers: ['Structure', 'Example'],
+              rows: [
+                [
+                  'As + adjective + as...',
+                  'This is as important as the last document we sent you.',
+                ],
+                [
+                  'Comparative adjectives',
+                  'His work qualifications are much more suitable for the position.',
+                ],
+                [
+                  'Superlative adjectives',
+                  'This is the funniest superstition I’ve ever heard!',
+                ],
+                [
+                  'As well',
+                  'This court has awarded financial compensation for real as well as for moral damages.',
+                ],
+                [
+                  'Despite / In spite of...',
+                  'Despite all the drama, the event went quite well.',
+                ],
+                [
+                  'In contrast to',
+                  'Finally, in contrast to previous years we were able to make profit.',
+                ],
+                [
+                  'The more ..., the more...',
+                  'The more you think about it, the more stressed you get!',
+                ],
+                [
+                  'Above all else',
+                  'There are a couple of rules you have to remember above all else.',
+                ],
+                [
+                  'Compared with...',
+                  'There isn’t much traffic today compared with Monday.',
+                ],
+                [
+                  'Though / Although',
+                  'Bobby found the rehearsal useful although he was unsuccessful.',
+                ],
+                ['Unlike', 'Unlike his father, Bobby is a nice guy.'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-20',
+          num: 'Class 20',
+          title: 'Sound vague and tentative',
+          groups: [
+            {
+              subtitle: 'Expressions',
+              items: [
+                { phrase: 'I agree up to a point, but I think ...' },
+                { phrase: 'I am not so sure about that' },
+                { phrase: 'It happens in certain situations' },
+                { phrase: 'It might work within some households' },
+                {
+                  phrase:
+                    'Teenagers tend to be worried about their popularity.',
+                },
+                {
+                  phrase:
+                    'About 50 percent of the people agree with this statement.',
+                },
+                { phrase: 'She is sort of right.' },
+                { phrase: 'He’s likely to be against it.' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-22',
+          num: 'Class 22',
+          title: 'Talking about reasons and result',
+          groups: [
+            {
+              subtitle: 'Talking about reasons',
+              items: [
+                { phrase: 'Because …' },
+                { phrase: 'Due to…' },
+                { phrase: 'Because of' },
+                { phrase: 'Since' },
+                { phrase: 'For this reason' },
+                { phrase: 'As' },
+              ],
+            },
+            {
+              subtitle: 'Talking about result',
+              items: [
+                { phrase: 'So…' },
+                { phrase: 'This leads to …' },
+                { phrase: 'Therefore, …' },
+                { phrase: 'which is why…' },
+                { phrase: 'Consequently,' },
+                { phrase: 'That’s why…' },
+                { phrase: 'As a result' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-23',
+          num: 'Class 23',
+          title: 'Complain about goods and services',
+          groups: [
+            {
+              subtitle: 'Phrases',
+              items: [
+                { phrase: 'I would like to return these / this…' },
+                { phrase: 'I’m afraid there’s a slight problem with...' },
+                { phrase: "Don't get me wrong, but I think we should..." },
+                {
+                  phrase:
+                    'I request / demand a full refund for this / these...',
+                },
+                { phrase: 'Sorry, I think this amount / change is wrong.' },
+                { phrase: 'I think there’s been a payment mistake.' },
+                { phrase: 'I’d like to speak to your manager, please.' },
+                { phrase: 'Maybe you forgot to...' },
+                { phrase: 'Excuse me, I’m not sure about this / these...' },
+                { phrase: 'I’m afraid I have to file / make a complaint.' },
+                { phrase: 'I’m calling in regard to the order #...' },
+                { phrase: "I'm sorry to bother you, but..." },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-24',
+          num: 'Class 24',
+          title: 'Present a startup idea',
+          groups: [
+            {
+              subtitle: 'Introducing the subject',
+              items: [
+                { phrase: 'We would like to introduce to you an idea that...' },
+                { phrase: "I'd like to start by..." },
+              ],
+            },
+            {
+              subtitle:
+                'Explaining why your product / service / idea is special and worth attention',
+              items: [
+                {
+                  phrase:
+                    'What makes our idea special is that it’s not just... but it’s also...',
+                },
+                {
+                  phrase:
+                    'We differentiate ourselves from the competition by...',
+                },
+                { phrase: 'What sets us apart from our competitors is...' },
+                {
+                  phrase:
+                    'How will we differentiate ourselves from our competitors?',
+                },
+                {
+                  phrase:
+                    'Our product / service stands out from the crowd because ...',
+                },
+              ],
+            },
+            {
+              subtitle: 'Talking about target customers',
+              items: [
+                {
+                  phrase:
+                    'We think that our product / service will be a hit with [families / students...] in particular, because ...',
+                },
+              ],
+            },
+            {
+              subtitle: 'Talking about further development',
+              items: [
+                {
+                  phrase:
+                    'In the future, we are going / planning to develop a...version / application that...',
+                },
+              ],
+            },
+            {
+              subtitle: 'Paraphrasing and clarifying',
+              items: [
+                { phrase: 'Simply put...' },
+                { phrase: 'In other words...' },
+                { phrase: 'So what I’m saying is...' },
+              ],
+            },
+            {
+              subtitle: 'Giving an example',
+              items: [
+                { phrase: 'For example...' },
+                { phrase: 'To illustrate this point...' },
+              ],
+            },
+            {
+              subtitle: 'Summarizing and concluding',
+              items: [
+                { phrase: 'To sum up...' },
+                { phrase: 'Finally, let me remind you of ...' },
+              ],
+            },
+            {
+              subtitle: 'Invitation to discuss / ask questions',
+              items: [
+                {
+                  phrase:
+                    'Thanks for your attention and we welcome any questions.',
+                },
+                { phrase: 'We’re happy to answer any queries / questions.' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-25',
+          num: 'Class 25',
+          title: 'Emphasize a point and persuade',
+          groups: [
+            {
+              subtitle: 'Emphasizing a point',
+              items: [
+                { phrase: "It's important to remember that..." },
+                { phrase: 'The crucial point is...' },
+                { phrase: 'I’d like to emphasise the fact that...' },
+                { phrase: 'I’d like to stress the point that...' },
+                { phrase: 'I’d like to highlight...' },
+              ],
+            },
+            {
+              subtitle: 'Expressing disagreement',
+              items: [
+                { phrase: 'If you look at the evidence ...' },
+                { phrase: 'But you can’t deny that ...' },
+                { phrase: 'I can tell you from my experience that ...' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-26',
+          num: 'Class 26',
+          title: 'Give advice and warnings',
+          groups: [
+            {
+              subtitle: 'Structures & Examples',
+              type: 'pairs',
+              headers: ['Structure', 'Example'],
+              rows: [
+                [
+                  'I’d caution against + Verb + ing',
+                  'I’d caution against using pubic transport whatsoever.',
+                ],
+                [
+                  'If I were you, I wouldn’t / would',
+                  'I wouldn’t go to restaurants alone if I were your friend.',
+                ],
+                ['ought to + Verb', 'He definitely ought to watch out.'],
+                [
+                  'recommend + Verb + ing',
+                  'I recommend avoiding public transport.',
+                ],
+                [
+                  'make sure + clause',
+                  'Make sure he has small bills and coins on him at all times.',
+                ],
+                ['should + Verb', 'He should be extra careful.'],
+                [
+                  'You‘d better + Verb',
+                  'He’d better not pay any money to police officers',
+                ],
+                [
+                  'Recommend + that + object + Verb',
+                  'I recommend that your friend stay away from overcrowded places.',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-27',
+          num: 'Class 27',
+          title: 'Speculating and deducing',
+          groups: [
+            {
+              subtitle: 'Expressions & Examples',
+              type: 'pairs',
+              headers: ['Expression', 'Example'],
+              rows: [
+                [
+                  'Definitely',
+                  'The Bermuda Triangle definitely has a mysterious and suspicious story behind it.',
+                ],
+                [
+                  'Must have + Verb3/ed',
+                  'Lee Harvey Oswald must have been a spy and that’s why he killed the president.',
+                ],
+                [
+                  'Could have + Verb3/ed',
+                  'Gianni Versace could have provoked his own murder – he wasn’t just a regular person after all.',
+                ],
+                [
+                  'I know for a fact that',
+                  'I know for a fact that Viktor Yushchenko was poisoned in 2004 by other politicians.',
+                ],
+                [
+                  'I’m not sure exactly',
+                  'I’m not sure exactly, but why would a famous sportsman like O. J. Simpson commit a crime?',
+                ],
+                [
+                  'Must + Verb',
+                  'It must be difficult for Donatella Versace to watch a series about her brother’s tragic story.',
+                ],
+                [
+                  'Clearly',
+                  'Clearly, Marilyn Monroe’s affair with the president had something to do with her death.',
+                ],
+                [
+                  'It looks like',
+                  'In 1996 a highly famous hip-hop singer Tupac Shakur was shot. It looks like one of the gangs was behind this.',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-28',
+          num: 'Class 28',
+          title: 'Talk about pros and cons',
+          groups: [
+            {
+              subtitle: 'Talking about pros',
+              items: [
+                { phrase: 'The pros of + noun / Ving are ...' },
+                { phrase: 'The advantage of + noun / Ving is ...' },
+                { phrase: 'The benefit / benefits of + noun / Ving...' },
+                { phrase: 'The highlights of + noun / Ving are...' },
+                { phrase: 'The positive aspect of + noun / Ving is ...' },
+                {
+                  phrase:
+                    '[someone / something] benefits a lot from + noun / Ving...',
+                },
+              ],
+            },
+            {
+              subtitle: 'Talking about cons',
+              items: [
+                { phrase: 'The cons of + noun / Ving are ...' },
+                { phrase: 'The disadvantage of + noun / Ving is ...' },
+                { phrase: 'The drawback / downside of + noun / Ving ...' },
+                {
+                  phrase:
+                    'The trouble / problem with + noun / Ving is that ...',
+                },
+                { phrase: 'The negative aspect of + noun / Ving is ...' },
+                {
+                  phrase:
+                    '[someone / something] prevents [you] from + Ving ...',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'class-30',
+          num: 'Class 30',
+          title: 'Debating skills',
+          groups: [
+            {
+              subtitle: 'Presenting arguments',
+              items: [
+                { phrase: 'I would like to start off by saying that ...' },
+                {
+                  phrase:
+                    'We’d like to focus on the points the other side has failed to address.',
+                },
+                {
+                  phrase:
+                    'The [first / second] point I would like to raise is ...',
+                },
+                {
+                  phrase: 'The [first / second] point I’d like to make is ...',
+                },
+              ],
+            },
+            {
+              subtitle: 'Replying to an argument',
+              items: [
+                {
+                  phrase:
+                    'I would like to support the point/ disagree with the point made by ...',
+                },
+                {
+                  phrase:
+                    'Our opponents have still not addressed the question we raised [by ... / a moment ago]...',
+                },
+                { phrase: 'In answer to the point made by ...' },
+                { phrase: 'Going back to what you said ...' },
+              ],
+            },
+            {
+              subtitle: 'Summing up',
+              items: [
+                { phrase: 'In summary, we want to point out that...' },
+                { phrase: 'To sum up, here are the main points ...' },
+                { phrase: 'To recap the main points...' },
+                { phrase: 'Let me summarize our position in this debate.' },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const STORAGE_KEY = 'functional_language_b2_learned_v1';
+      let learnedIds = new Set(
+        JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'),
+      );
+      let currentQuery = '';
+
+      const navList = document.getElementById('navList');
+      const classesContainer = document.getElementById('classesContainer');
+      const searchInput = document.getElementById('searchInput');
+      const toggleExamplesBtn = document.getElementById('toggleExamplesBtn');
+      const emptyState = document.getElementById('emptyState');
+
+      function saveLearned() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...learnedIds]));
+        updateStats();
+        renderNav();
+      }
+
+      function updateStats() {
+        const total = FUNCTIONAL_DATA.length;
+        const learned = learnedIds.size;
+        const visible = document.querySelectorAll(
+          ".class-card:not([style*='display: none'])",
+        ).length;
+
+        document.getElementById('totalClassesStat').textContent = total;
+        document.getElementById('learnedClassesStat').textContent = learned;
+        document.getElementById('visibleClassesStat').textContent = visible;
+        document.getElementById('progressBadge').textContent =
+          `${learned} / ${total}`;
+      }
+
+      function renderNav() {
+        navList.innerHTML = '';
+        FUNCTIONAL_DATA.forEach((cls) => {
+          const li = document.createElement('li');
+          li.className = 'nav-item';
+          const a = document.createElement('a');
+          a.href = `#${cls.id}`;
+          a.innerHTML = `
+          <span><strong>${cls.num}.</strong> ${escapeHtml(cls.title)}</span>
+          ${learnedIds.has(cls.id) ? '<span class="nav-check">✓</span>' : ''}
+        `;
+          li.appendChild(a);
+          navList.appendChild(li);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderClasses() {
+        classesContainer.innerHTML = '';
+        FUNCTIONAL_DATA.forEach((cls) => {
+          const card = document.createElement('article');
+          card.className = 'class-card';
+          card.id = cls.id;
+          card.dataset.searchText = JSON.stringify(cls).toLowerCase();
+
+          const isLearned = learnedIds.has(cls.id);
+          let groupsHtml = '';
+
+          cls.groups.forEach((grp) => {
+            if (grp.type === 'pairs') {
+              const rowsHtml = grp.rows
+                .map(
+                  ([left, right]) => `
+                <tr>
+                  <td><strong>${escapeHtml(left)}</strong></td>
+                  <td class="example-cell" onclick="this.classList.toggle('revealed')">${escapeHtml(right)}</td>
+                </tr>`,
+                )
+                .join('');
+
+              groupsHtml += `
+              <div class="group-block">
+                <h3 class="group-title">${escapeHtml(grp.subtitle)}</h3>
+                <table class="pairs-table">
+                  <thead>
+                    <tr>
+                      <th>${escapeHtml(grp.headers[0])}</th>
+                      <th>${escapeHtml(grp.headers[1])}</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>`;
+            } else if (grp.type === 'email') {
+              const linesHtml = grp.lines
+                .map(
+                  (line, idx) => `
+                <div class="email-line">
+                  <span class="email-line-num">${idx + 1}</span>
+                  <div style="white-space: pre-line;">${escapeHtml(line)}</div>
+                </div>`,
+                )
+                .join('');
+
+              groupsHtml += `
+              <div class="group-block">
+                <h3 class="group-title">${escapeHtml(grp.subtitle)}</h3>
+                <div class="email-box">
+                  <div class="email-question">${escapeHtml(grp.question)}</div>
+                  ${linesHtml}
+                </div>
+              </div>`;
+            } else {
+              const itemsHtml = grp.items
+                .map(
+                  (it) => `
+                <div class="phrase-item">
+                  <div class="phrase-main">${escapeHtml(it.phrase)}</div>
+                  ${
+                    it.example
+                      ? `<div class="phrase-example" onclick="this.classList.toggle('revealed')">${escapeHtml(it.example)}</div>`
+                      : ''
+                  }
+                </div>`,
+                )
+                .join('');
+
+              groupsHtml += `
+              <div class="group-block">
+                <h3 class="group-title">${escapeHtml(grp.subtitle)}</h3>
+                <div class="phrases-grid">${itemsHtml}</div>
+              </div>`;
+            }
+          });
+
+          card.innerHTML = `
+          <div class="class-header">
+            <div class="class-title-wrap">
+              <span class="class-num">${escapeHtml(cls.num)}</span>
+              <h2>${escapeHtml(cls.title)}</h2>
+            </div>
+            <button type="button" class="learned-btn ${isLearned ? 'is-learned' : ''}" data-id="${cls.id}">
+              ${isLearned ? '✓ Вивчено' : 'Позначити вивченим'}
+            </button>
+          </div>
+          ${groupsHtml}
+        `;
+
+          card.querySelector('.learned-btn').addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (learnedIds.has(id)) {
+              learnedIds.delete(id);
+            } else {
+              learnedIds.add(id);
+            }
+            saveLearned();
+            renderClasses();
+            applyFilter();
+          });
+
+          classesContainer.appendChild(card);
+        });
+      }
+
+      function applyFilter() {
+        const q = currentQuery.trim().toLowerCase();
+        let anyVisible = false;
+
+        document.querySelectorAll('.class-card').forEach((card) => {
+          const match = !q || card.dataset.searchText.includes(q);
+          card.style.display = match ? '' : 'none';
+          if (match) anyVisible = true;
+        });
+
+        emptyState.style.display = anyVisible ? 'none' : 'block';
+        updateStats();
+      }
+
+      searchInput.addEventListener('input', (e) => {
+        currentQuery = e.target.value;
+        applyFilter();
+      });
+
+      toggleExamplesBtn.addEventListener('click', () => {
+        document.body.classList.toggle('hide-examples');
+        const hidden = document.body.classList.contains('hide-examples');
+        toggleExamplesBtn.classList.toggle('active-toggle', hidden);
+        toggleExamplesBtn.textContent = hidden
+          ? '🙈 Приклади приховано (клікніть для розкриття)'
+          : '👁️ Приклади';
+        if (!hidden) {
+          document
+            .querySelectorAll('.revealed')
+            .forEach((el) => el.classList.remove('revealed'));
+        }
+      });
+
+      // Quiz logic generated strictly from FUNCTIONAL_DATA
+      const quizModal = document.getElementById('quizModal');
+      const openQuizBtn = document.getElementById('openQuizBtn');
+      const closeQuizBtn = document.getElementById('closeQuizBtn');
+      const quizMeta = document.getElementById('quizMeta');
+      const quizPrompt = document.getElementById('quizPrompt');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizScoreEl = document.getElementById('quizScore');
+      const nextQuizBtn = document.getElementById('nextQuizBtn');
+
+      function buildQuestions() {
+        const pool = [];
+        FUNCTIONAL_DATA.forEach((cls) => {
+          cls.groups.forEach((grp) => {
+            if (grp.items) {
+              grp.items.forEach((it) => {
+                if (it.phrase && it.phrase.length > 2) {
+                  pool.push({
+                    classLabel: `${cls.num}: ${cls.title}`,
+                    context: grp.subtitle,
+                    answer: it.phrase,
+                  });
+                }
+              });
+            } else if (grp.rows) {
+              grp.rows.forEach(([left]) => {
+                if (left && left.length > 2) {
+                  pool.push({
+                    classLabel: `${cls.num}: ${cls.title}`,
+                    context: grp.subtitle,
+                    answer: left,
+                  });
+                }
+              });
+            }
+          });
+        });
+
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 8);
+        return shuffled.map((item) => {
+          const distractors = pool
+            .filter(
+              (p) =>
+                p.answer !== item.answer && p.classLabel !== item.classLabel,
+            )
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map((p) => p.answer);
+
+          const options = [...distractors, item.answer].sort(
+            () => Math.random() - 0.5,
+          );
+          return {
+            classLabel: item.classLabel,
+            context: item.context,
+            correct: item.answer,
+            options,
+          };
+        });
+      }
+
+      let questions = [];
+      let qIndex = 0;
+      let score = 0;
+
+      function startQuiz() {
+        questions = buildQuestions();
+        qIndex = 0;
+        score = 0;
+        renderQuestion();
+        quizModal.classList.add('open');
+      }
+
+      function renderQuestion() {
+        nextQuizBtn.style.display = 'none';
+        quizOptions.innerHTML = '';
+
+        if (qIndex >= questions.length) {
+          quizMeta.textContent = 'Завершено';
+          quizPrompt.textContent = `Ваш результат: ${score} з ${questions.length}`;
+          quizScoreEl.textContent = 'Можете пройти ще раз для закріплення.';
+          nextQuizBtn.textContent = 'Пройти ще раз';
+          nextQuizBtn.style.display = 'inline-flex';
+          nextQuizBtn.onclick = startQuiz;
+          return;
+        }
+
+        const q = questions[qIndex];
+        quizMeta.textContent = `Питання ${qIndex + 1} з ${questions.length} • ${q.classLabel}`;
+        quizPrompt.textContent = `Оберіть вираз для категорії «${q.context}»:`;
+        quizScoreEl.textContent = `Бали: ${score}`;
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            document
+              .querySelectorAll('.quiz-opt')
+              .forEach((b) => (b.disabled = true));
+            if (opt === q.correct) {
+              btn.classList.add('correct');
+              score++;
+            } else {
+              btn.classList.add('wrong');
+              document.querySelectorAll('.quiz-opt').forEach((b) => {
+                if (b.textContent === q.correct) b.classList.add('correct');
+              });
+            }
+            quizScoreEl.textContent = `Бали: ${score}`;
+            nextQuizBtn.textContent =
+              qIndex + 1 === questions.length
+                ? 'Результат'
+                : 'Наступне питання →';
+            nextQuizBtn.style.display = 'inline-flex';
+            nextQuizBtn.onclick = () => {
+              qIndex++;
+              renderQuestion();
+            };
+          });
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      openQuizBtn.addEventListener('click', startQuiz);
+      closeQuizBtn.addEventListener('click', () =>
+        quizModal.classList.remove('open'),
+      );
+      quizModal.addEventListener('click', (e) => {
+        if (e.target === quizModal) quizModal.classList.remove('open');
+      });
+
+      renderNav();
+      renderClasses();
+      updateStats();
+    </script>
+  </body>
+</html>
