@@ -1,0 +1,4130 @@
+<!doctype html>
+<html lang="uk" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vocabulary B2 — Інтерактивні картки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                500: '#4f46e5',
+                600: '#4338ca',
+                700: '#3730a3',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* 3D Flip Card Styles */
+      .perspective-1000 {
+        perspective: 1200px;
+      }
+      .transform-style-3d {
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .rotate-y-180 {
+        transform: rotateY(180deg);
+      }
+      .backface-hidden {
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+      .card-back {
+        transform: rotateY(180deg);
+      }
+      /* Custom subtle scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.4);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.7);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white"
+  >
+    <!-- Top Navbar -->
+    <header
+      class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800"
+    >
+      <div
+        class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+      >
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm"
+          >
+            Q
+          </div>
+          <div>
+            <h1
+              class="font-bold text-base sm:text-lg leading-tight tracking-tight"
+            >
+              Vocabulary B2
+            </h1>
+            <p
+              class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block"
+            >
+              Інтерактивні картки для вивчення
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Cards vs List) -->
+        <div
+          class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700"
+        >
+          <button
+            id="tab-cards"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm"
+          >
+            Картки
+          </button>
+          <button
+            id="tab-list"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          >
+            Список слів
+          </button>
+        </div>
+
+        <!-- Right Controls: Theme Toggle -->
+        <div class="flex items-center gap-2">
+          <button
+            id="theme-toggle"
+            title="Змінити тему"
+            class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+          >
+            <!-- Sun icon (shown in dark mode) -->
+            <svg
+              id="icon-sun"
+              class="w-5 h-5 hidden"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+            <!-- Moon icon (shown in light mode) -->
+            <svg
+              id="icon-moon"
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main
+      class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5"
+    >
+      <!-- Filter & Stats Bar -->
+      <section
+        class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-3"
+        >
+          <!-- Category Selector -->
+          <div class="flex-1 min-w-0">
+            <label
+              for="category-select"
+              class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1"
+            >
+              Тема / Розділ
+            </label>
+            <select
+              id="category-select"
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            >
+              <!-- Populated via JS -->
+            </select>
+          </div>
+
+          <!-- Study Filters & Actions -->
+          <div class="flex flex-wrap items-center gap-2 md:self-end">
+            <button
+              id="toggle-unlearned"
+              class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5"
+            >
+              <span
+                id="unlearned-dot"
+                class="w-2 h-2 rounded-full bg-slate-400"
+              ></span>
+              <span>Тільки невивчені</span>
+            </button>
+
+            <button
+              id="swap-sides-btn"
+              title="Поміняти місцями англійську та українську"
+              class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5"
+            >
+              <svg
+                class="w-4 h-4 text-indigo-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                />
+              </svg>
+              <span id="swap-label">EN → UA</span>
+            </button>
+
+            <button
+              id="shuffle-btn"
+              title="Перемішати картки"
+              class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5"
+            >
+              <svg
+                class="w-4 h-4 text-indigo-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              <span>Перемішати</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div
+          class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+        >
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-emerald-600 dark:text-emerald-400">
+              Вивчено: <span id="stat-mastered">0</span>
+            </span>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <span class="font-semibold text-amber-600 dark:text-amber-400">
+              Залишилось: <span id="stat-remaining">0</span>
+            </span>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <span class="text-slate-500 dark:text-slate-400">
+              Усього в наборі: <span id="stat-total">0</span>
+            </span>
+          </div>
+
+          <button
+            id="reset-progress-btn"
+            class="text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition self-start sm:self-auto underline underline-offset-2"
+          >
+            Скинути прогрес
+          </button>
+        </div>
+      </section>
+
+      <!-- FLASHCARDS VIEW -->
+      <section id="view-cards" class="flex flex-col items-center gap-5">
+        <!-- Empty State (when all cards in filter are mastered) -->
+        <div
+          id="empty-state"
+          class="hidden w-full bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200 dark:border-slate-800 shadow-sm text-center flex-col items-center justify-center gap-4"
+        >
+          <div
+            class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl"
+          >
+            🎉
+          </div>
+          <h2 class="text-xl font-bold">Усі картки в цій категорії вивчено!</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+            Чудова робота! Ви можете вимкнути фільтр «Тільки невивчені», обрати
+            іншу тему або скинути прогрес для повторення.
+          </p>
+          <button
+            id="empty-show-all-btn"
+            class="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm"
+          >
+            Показати всі картки категорії
+          </button>
+        </div>
+
+        <!-- Active Flashcard Container -->
+        <div id="card-stage" class="w-full max-w-2xl flex flex-col gap-4">
+          <!-- Progress line for current deck -->
+          <div
+            class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1"
+          >
+            <span id="card-counter">Картка 1 з 10</span>
+            <span class="hidden sm:inline"
+              >Натисніть на картку або
+              <kbd
+                class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[11px]"
+                >Пробіл</kbd
+              >, щоб перевернути</span
+            >
+          </div>
+          <div
+            class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"
+          >
+            <div
+              id="deck-progress-bar"
+              class="h-full bg-indigo-600 transition-all duration-300 rounded-full"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div
+            id="flashcard-wrapper"
+            class="perspective-1000 w-full h-[340px] sm:h-[380px] cursor-pointer select-none group"
+          >
+            <div
+              id="flashcard-inner"
+              class="relative w-full h-full transform-style-3d"
+            >
+              <!-- FRONT SIDE -->
+              <div
+                class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-none p-6 sm:p-8 flex flex-col justify-between"
+              >
+                <!-- Card Top Header -->
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    id="front-category"
+                    class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 truncate max-w-[70%]"
+                  >
+                    Категорія
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span
+                      id="front-status-badge"
+                      class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300"
+                    >
+                      ✓ Вивчено
+                    </span>
+                    <button
+                      id="speak-front-btn"
+                      type="button"
+                      title="Прослухати вимову (EN)"
+                      class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 hover:text-indigo-600 dark:hover:bg-indigo-900/50 dark:hover:text-indigo-300 transition"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card Center Term -->
+                <div class="my-auto text-center px-2">
+                  <p
+                    id="front-lang-hint"
+                    class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2"
+                  >
+                    ENGLISH
+                  </p>
+                  <h2
+                    id="front-text"
+                    class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-snug break-words"
+                  >
+                    boast about
+                  </h2>
+                </div>
+
+                <!-- Card Footer Hint -->
+                <div
+                  class="text-center text-xs text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span>Клікніть, щоб побачити переклад</span>
+                </div>
+              </div>
+
+              <!-- BACK SIDE (TRANSLATION & EXAMPLE) -->
+              <div
+                class="backface-hidden card-back absolute inset-0 bg-indigo-50/60 dark:bg-slate-900 rounded-3xl border-2 border-indigo-200 dark:border-indigo-800/80 shadow-lg shadow-indigo-100/50 dark:shadow-none p-6 sm:p-8 flex flex-col justify-between"
+              >
+                <!-- Back Top Header -->
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    id="back-pos"
+                    class="text-xs font-semibold px-3 py-1 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700"
+                  >
+                    дієслово / фраза
+                  </span>
+                  <button
+                    id="speak-back-btn"
+                    type="button"
+                    title="Прослухати англійський варіант"
+                    class="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 hover:text-indigo-600 dark:hover:bg-indigo-900/50 dark:hover:text-indigo-300 transition shadow-sm"
+                  >
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Back Center Translation -->
+                <div class="my-auto text-center px-2">
+                  <p
+                    id="back-lang-hint"
+                    class="text-[11px] font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 mb-1.5"
+                  >
+                    ПЕРЕКЛАД УКРАЇНСЬКОЮ
+                  </p>
+                  <h2
+                    id="back-text"
+                    class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug"
+                  >
+                    вихвалятися, хвалитися чимось
+                  </h2>
+                </div>
+
+                <!-- Example Box -->
+                <div
+                  class="bg-white/90 dark:bg-slate-800/90 rounded-2xl p-3.5 sm:p-4 border border-indigo-100 dark:border-slate-700/80 text-left"
+                >
+                  <p
+                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1"
+                  >
+                    Приклад вживання:
+                  </p>
+                  <p
+                    id="back-example-en"
+                    class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed"
+                  >
+                    He always boasts about his achievements.
+                  </p>
+                  <p
+                    id="back-example-ua"
+                    class="text-xs text-slate-500 dark:text-slate-400 mt-1"
+                  >
+                    Він завжди вихваляється своїми досягненнями.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Under Card -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <!-- Prev -->
+            <button
+              id="prev-btn"
+              class="order-1 px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              <span>Назад</span>
+            </button>
+
+            <!-- Still Learning -->
+            <button
+              id="still-learning-btn"
+              class="order-3 sm:order-2 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 font-semibold text-sm flex items-center justify-center gap-1.5 transition"
+            >
+              <span>↻ Ще вчу</span>
+            </button>
+
+            <!-- Mastered -->
+            <button
+              id="mastered-btn"
+              class="order-4 sm:order-3 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 font-semibold text-sm flex items-center justify-center gap-1.5 transition"
+            >
+              <span>✓ Вивчено</span>
+            </button>
+
+            <!-- Next -->
+            <button
+              id="next-btn"
+              class="order-2 sm:order-4 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm"
+            >
+              <span>Далі</span>
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Keyboard shortcuts legend -->
+          <div
+            class="hidden sm:flex items-center justify-center gap-4 text-[11px] text-slate-400 dark:text-slate-500 pt-1"
+          >
+            <span
+              ><kbd
+                class="px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-800 rounded"
+                >←</kbd
+              >
+              <kbd
+                class="px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-800 rounded"
+                >→</kbd
+              >
+              Навігація</span
+            >
+            <span
+              ><kbd
+                class="px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-800 rounded"
+                >Пробіл</kbd
+              >
+              Перевернути</span
+            >
+            <span
+              ><kbd
+                class="px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-800 rounded"
+                >1</kbd
+              >
+              Ще вчу</span
+            >
+            <span
+              ><kbd
+                class="px-1.5 py-0.5 bg-slate-200/70 dark:bg-slate-800 rounded"
+                >2</kbd
+              >
+              Вивчено</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- LIST VIEW (ALL TERMS BROWSER) -->
+      <section id="view-list" class="hidden flex-col gap-4">
+        <div
+          class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between"
+        >
+          <div class="relative flex-1">
+            <svg
+              class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Пошук англійською або українською..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <button
+            id="reveal-all-list-btn"
+            class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Показати / приховати всі переклади
+          </button>
+        </div>
+
+        <div
+          id="words-list-container"
+          class="grid grid-cols-1 md:grid-cols-2 gap-3"
+        >
+          <!-- Populated via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div
+      id="toast"
+      class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 pointer-events-none"
+    >
+      Повідомлення
+    </div>
+
+    <script>
+      // Complete B2 Vocabulary Dataset organized by themes from Vocabulary b2.docx
+      const VOCABULARY_DATA = [
+        // 1. Соціальні взаємини та спілкування
+        {
+          id: 1,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'boast about',
+          ua: 'вихвалятися, хвалитися чимось',
+          pos: 'phrasal verb',
+          exEn: 'He always boasts about his high salary.',
+          exUa: 'Він завжди вихваляється своєю високою зарплатою.',
+        },
+        {
+          id: 2,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'come across as',
+          ua: 'справляти враження, здаватися кимось',
+          pos: 'phrasal verb',
+          exEn: 'She comes across as very confident during interviews.',
+          exUa: 'На співбесідах вона справляє враження дуже впевненої людини.',
+        },
+        {
+          id: 3,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'get on really well',
+          ua: 'дуже добре ладнати, мати чудові стосунки',
+          pos: 'phrase',
+          exEn: 'My sister and I get on really well despite our differences.',
+          exUa: 'Ми з сестрою дуже добре ладнаємо попри наші відмінності.',
+        },
+        {
+          id: 4,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'get to know',
+          ua: 'пізнати ближче, познайомитися',
+          pos: 'phrase',
+          exEn: 'It takes time to really get to know someone.',
+          exUa: 'Потрібен час, щоб по-справжньому пізнати людину.',
+        },
+        {
+          id: 5,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'instantly click with',
+          ua: 'миттєво порозумітися, одразу знайти спільну мову',
+          pos: 'phrase',
+          exEn: 'I instantly clicked with my new colleagues.',
+          exUa: 'Я миттєво знайшов спільну мову з новими колегами.',
+        },
+        {
+          id: 6,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'judge a book by its cover',
+          ua: 'судити про когось/щось за зовнішністю',
+          pos: 'idiom',
+          exEn: "He looks strict, but don't judge a book by its cover.",
+          exUa: 'Він виглядає суворим, але не судіть за зовнішністю.',
+        },
+        {
+          id: 7,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'make up your mind',
+          ua: 'вирішити, прийняти рішення',
+          pos: 'idiom',
+          exEn: 'Have you made up your mind about the job offer?',
+          exUa: 'Ти вже прийняв рішення щодо пропозиції роботи?',
+        },
+        {
+          id: 8,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'show off',
+          ua: 'хизуватися, випендрюватися',
+          pos: 'phrasal verb',
+          exEn: 'He bought a sports car just to show off.',
+          exUa: 'Він купив спорткар лише для того, щоб похизуватися.',
+        },
+        {
+          id: 9,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'talk down to',
+          ua: 'розмовляти зверхньо, поблажливо',
+          pos: 'phrasal verb',
+          exEn: 'Nobody likes a manager who talks down to their team.',
+          exUa: 'Нікому не подобається керівник, який розмовляє з командою зверхньо.',
+        },
+        {
+          id: 10,
+          cat: '1. Соціальні взаємини та спілкування',
+          en: 'warm up to',
+          ua: 'почати симпатизувати, звикнути й потеплішати до когось',
+          pos: 'phrasal verb',
+          exEn: 'At first she was shy, but she soon warmed up to us.',
+          exUa: 'Спочатку вона соромилася, але невдовзі звикла до нас.',
+        },
+
+        // 2. Риси характеру
+        {
+          id: 11,
+          cat: '2. Риси характеру',
+          en: 'competitive',
+          ua: 'схильний до суперництва, конкурентоспроможний',
+          pos: 'adjective',
+          exEn: 'She is very competitive and always wants to win.',
+          exUa: 'Вона дуже азартна в змаганнях і завжди хоче перемагати.',
+        },
+        {
+          id: 12,
+          cat: '2. Риси характеру',
+          en: 'composed',
+          ua: 'стриманий, спокійний, врівноважений',
+          pos: 'adjective',
+          exEn: 'He remained calm and composed during the crisis.',
+          exUa: 'Він залишався спокійним і врівноваженим під час кризи.',
+        },
+        {
+          id: 13,
+          cat: '2. Риси характеру',
+          en: 'creative',
+          ua: 'творчий, креативний',
+          pos: 'adjective',
+          exEn: 'We need a creative approach to solve this issue.',
+          exUa: 'Нам потрібен креативний підхід для вирішення цієї проблеми.',
+        },
+        {
+          id: 14,
+          cat: '2. Риси характеру',
+          en: 'determined',
+          ua: 'рішучий, цілеспрямований, непохитний',
+          pos: 'adjective',
+          exEn: 'She is determined to pass her B2 exam with flying colors.',
+          exUa: 'Вона рішуче налаштована скласти іспит B2 на відмінно.',
+        },
+        {
+          id: 15,
+          cat: '2. Риси характеру',
+          en: 'goal-oriented',
+          ua: 'орієнтований на результат / мету',
+          pos: 'adjective',
+          exEn: 'Goal-oriented employees tend to get promoted faster.',
+          exUa: 'Орієнтовані на результат працівники зазвичай швидше отримують підвищення.',
+        },
+        {
+          id: 16,
+          cat: '2. Риси характеру',
+          en: 'imaginative',
+          ua: 'наділений багатою уявою, винахідливий',
+          pos: 'adjective',
+          exEn: 'The director is known for his imaginative films.',
+          exUa: 'Режисер відомий своїми фільмами з багатою уявою.',
+        },
+        {
+          id: 17,
+          cat: '2. Риси характеру',
+          en: 'impulsive',
+          ua: 'імпульсивний, нерозважливий',
+          pos: 'adjective',
+          exEn: 'Try not to make impulsive purchases online.',
+          exUa: 'Намагайтеся не робити імпульсивних покупок онлайн.',
+        },
+        {
+          id: 18,
+          cat: '2. Риси характеру',
+          en: 'laid-back',
+          ua: 'розслаблений, безтурботний, легкий у спілкуванні',
+          pos: 'adjective',
+          exEn: 'Our new boss is very laid-back and approachable.',
+          exUa: 'Наш новий бос дуже невимушений і привітний.',
+        },
+        {
+          id: 19,
+          cat: '2. Риси характеру',
+          en: 'quick-tempered',
+          ua: 'запальний, дратівливий',
+          pos: 'adjective',
+          exEn: 'Be careful what you say; he is quite quick-tempered.',
+          exUa: 'Обережніше зі словами; він досить запальний.',
+        },
+        {
+          id: 20,
+          cat: '2. Риси характеру',
+          en: 'self-assured',
+          ua: 'впевнений у собі',
+          pos: 'adjective',
+          exEn: 'She gave a self-assured presentation to the board.',
+          exUa: 'Вона провела впевнену презентацію перед правлінням.',
+        },
+        {
+          id: 21,
+          cat: '2. Риси характеру',
+          en: 'self-centered',
+          ua: 'егоцентричний, зациклений на собі',
+          pos: 'adjective',
+          exEn: "He is too self-centered to care about others' feelings.",
+          exUa: 'Він занадто егоцентричний, щоб перейматися почуттями інших.',
+        },
+        {
+          id: 22,
+          cat: '2. Риси характеру',
+          en: 'straightforward',
+          ua: 'прямолінійний, відвертий; простий',
+          pos: 'adjective',
+          exEn: 'I appreciate how honest and straightforward you are.',
+          exUa: 'Я ціную те, наскільки ти чесний і прямолінійний.',
+        },
+        {
+          id: 23,
+          cat: '2. Риси характеру',
+          en: 'witty',
+          ua: 'дотепний, гострий на язик',
+          pos: 'adjective',
+          exEn: 'Her witty remarks made everyone in the room laugh.',
+          exUa: 'Її дотепні зауваження розсмішили всіх у кімнаті.',
+        },
+
+        // 3. Конфлікти та стосунки (розмовна лексика)
+        {
+          id: 24,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'back off',
+          ua: 'відступити, відчепитися, дати спокій',
+          pos: 'phrasal verb',
+          exEn: 'Tell him to back off and let me do my work.',
+          exUa: 'Скажи йому відчепитися і дати мені зробити свою роботу.',
+        },
+        {
+          id: 25,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'buddy',
+          ua: 'приятель, друзяка',
+          pos: 'noun (informal)',
+          exEn: 'Hey buddy, can you give me a hand with this?',
+          exUa: 'Привіт, друже, можеш допомогти мені з цим?',
+        },
+        {
+          id: 26,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'folks',
+          ua: 'люди, народ; батьки / рідні',
+          pos: 'noun (informal)',
+          exEn: "I'm visiting my folks this weekend.",
+          exUa: 'Цими вихідними я їду в гості до батьків.',
+        },
+        {
+          id: 27,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'get to the bottom of the situation',
+          ua: 'розібратися в суті ситуації, дійти до істини',
+          pos: 'idiom',
+          exEn: 'We need to investigate and get to the bottom of the situation.',
+          exUa: 'Нам потрібно провести розслідування і розібратися в суті ситуації.',
+        },
+        {
+          id: 28,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'go for it',
+          ua: 'дій!, ризикни!, вперед!',
+          pos: 'phrase',
+          exEn: 'If you really want that promotion, go for it!',
+          exUa: 'Якщо ти справді хочеш це підвищення — дій!',
+        },
+        {
+          id: 29,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'jerk',
+          ua: 'придурок, негідник, грубіян',
+          pos: 'noun (slang)',
+          exEn: 'Stop acting like a jerk and apologize to her.',
+          exUa: 'Припини поводитися як придурок і вибачся перед нею.',
+        },
+        {
+          id: 30,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'mad as hell',
+          ua: 'страшенно розлючений, скажений',
+          pos: 'idiom',
+          exEn: 'Dad was mad as hell when he saw the scratched car.',
+          exUa: 'Тато був страшенно розлючений, коли побачив подряпану машину.',
+        },
+        {
+          id: 31,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'major red flag',
+          ua: 'серйозний тривожний сигнал, «червоний прапорець»',
+          pos: 'noun phrase',
+          exEn: 'Lying about small things is a major red flag in a relationship.',
+          exUa: 'Брехня у дрібницях — це серйозний тривожний сигнал у стосунках.',
+        },
+        {
+          id: 32,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'nag',
+          ua: 'пиляти, постійно дорікати, буркотіти',
+          pos: 'verb / noun',
+          exEn: 'Stop nagging me about cleaning my room!',
+          exUa: 'Припини пиляти мене через прибирання в кімнаті!',
+        },
+        {
+          id: 33,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'ruffle someone’s feathers',
+          ua: 'роздратувати когось, зачепити за живе',
+          pos: 'idiom',
+          exEn: 'His blunt comments ruffled a few feathers at the meeting.',
+          exUa: 'Його різкі коментарі роздратували кількох людей на зустрічі.',
+        },
+        {
+          id: 34,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'set smb straight',
+          ua: 'поставити когось на місце, прояснити правду',
+          pos: 'idiom',
+          exEn: 'She had the wrong impression, so I had to set her straight.',
+          exUa: 'У неї склалося хибне враження, тому мені довелося все їй прояснити.',
+        },
+        {
+          id: 35,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'the old ball and chain',
+          ua: '«кайдани» (жартівливо про дружину/чоловіка або шлюб)',
+          pos: 'idiom (humorous)',
+          exEn: 'I have to ask the old ball and chain before making weekend plans.',
+          exUa: 'Мені треба спитати у своєї «половинки» перед тим, як планувати вихідні.',
+        },
+        {
+          id: 36,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'two-timing',
+          ua: 'зрадливий, той, хто крутить роман на два фронти',
+          pos: 'adjective / noun',
+          exEn: 'She dumped her two-timing boyfriend immediately.',
+          exUa: 'Вона одразу кинула свого хлопця-зрадника.',
+        },
+        {
+          id: 37,
+          cat: '3. Конфлікти та розмовні вирази',
+          en: 'wear the pants',
+          ua: "бути головним у сім'ї, приймати рішення",
+          pos: 'idiom',
+          exEn: 'Everyone knows his wife really wears the pants in that house.',
+          exUa: 'Усі знають, що в тому домі насправді керує його дружина.',
+        },
+
+        // 4. Мова тіла та жести
+        {
+          id: 38,
+          cat: '4. Мова тіла та жести',
+          en: 'crinkle your nose',
+          ua: 'зморщити носа (від огиди або мило)',
+          pos: 'phrase',
+          exEn: 'She crinkled her nose at the smell of sour milk.',
+          exUa: 'Вона зморщила носа від запаху кислого молока.',
+        },
+        {
+          id: 39,
+          cat: '4. Мова тіла та жести',
+          en: 'shrug your shoulders',
+          ua: 'знизати плечима',
+          pos: 'phrase',
+          exEn: "He just shrugged his shoulders and said he didn't know.",
+          exUa: 'Він просто знизав плечима і сказав, що не знає.',
+        },
+        {
+          id: 40,
+          cat: '4. Мова тіла та жести',
+          en: 'pout your lips',
+          ua: 'надути губи',
+          pos: 'phrase',
+          exEn: "The child pouted her lips when she didn't get the toy.",
+          exUa: 'Дитина надула губи, коли не отримала іграшку.',
+        },
+        {
+          id: 41,
+          cat: '4. Мова тіла та жести',
+          en: 'maintain direct eye contact',
+          ua: 'підтримувати прямий зоровий контакт',
+          pos: 'phrase',
+          exEn: 'Maintain direct eye contact to show confidence.',
+          exUa: 'Підтримуйте прямий зоровий контакт, щоб показати впевненість.',
+        },
+        {
+          id: 42,
+          cat: '4. Мова тіла та жести',
+          en: 'to cover your mouth',
+          ua: 'прикрити рота рукою',
+          pos: 'phrase',
+          exEn: 'She covered her mouth in shock when she heard the news.',
+          exUa: 'Вона прикрила рота від шоку, коли почула новину.',
+        },
+        {
+          id: 43,
+          cat: '4. Мова тіла та жести',
+          en: 'avoid eye contact',
+          ua: 'уникати зорового контакту, відводити погляд',
+          pos: 'phrase',
+          exEn: 'People often avoid eye contact when they are lying.',
+          exUa: 'Люди часто уникають зорового контакту, коли брешуть.',
+        },
+        {
+          id: 44,
+          cat: '4. Мова тіла та жести',
+          en: 'stroke your chin',
+          ua: 'погладжувати підборіддя (в задумі)',
+          pos: 'phrase',
+          exEn: 'He stroked his chin thoughtfully before answering.',
+          exUa: 'Він задумливо погладив підборіддя перед відповіддю.',
+        },
+        {
+          id: 45,
+          cat: '4. Мова тіла та жести',
+          en: 'scratch your head',
+          ua: 'чухати потилицю / голову (здивовано)',
+          pos: 'phrase',
+          exEn: 'The mechanic scratched his head looking at the broken engine.',
+          exUa: 'Механік почухав потилицю, дивлячись на зламаний двигун.',
+        },
+        {
+          id: 46,
+          cat: '4. Мова тіла та жести',
+          en: 'tap your fingers',
+          ua: 'барабанити пальцями (від нетерпіння)',
+          pos: 'phrase',
+          exEn: 'She impatiently tapped her fingers on the desk.',
+          exUa: 'Вона нетерпляче барабанила пальцями по столу.',
+        },
+        {
+          id: 47,
+          cat: '4. Мова тіла та жести',
+          en: 'bite your nails',
+          ua: 'гризти нігті',
+          pos: 'phrase',
+          exEn: 'He always bites his nails when he feels anxious.',
+          exUa: 'Він завжди гризе нігті, коли хвилюється.',
+        },
+        {
+          id: 48,
+          cat: '4. Мова тіла та жести',
+          en: 'cross your arms',
+          ua: 'схрестити руки на грудях',
+          pos: 'phrase',
+          exEn: 'Crossing your arms can make you look defensive.',
+          exUa: 'Схрещені на грудях руки можуть створювати враження закритості.',
+        },
+        {
+          id: 49,
+          cat: '4. Мова тіла та жести',
+          en: 'clench your fists',
+          ua: 'стиснути кулаки',
+          pos: 'phrase',
+          exEn: 'He clenched his fists to control his anger.',
+          exUa: 'Він стиснув кулаки, щоб стримати гнів.',
+        },
+        {
+          id: 50,
+          cat: '4. Мова тіла та жести',
+          en: 'roll your eyes',
+          ua: 'закотити очі',
+          pos: 'phrase',
+          exEn: 'She rolled her eyes at his silly joke.',
+          exUa: 'Вона закотила очі у відповідь на його дурний жарт.',
+        },
+        {
+          id: 51,
+          cat: '4. Мова тіла та жести',
+          en: 'frown',
+          ua: 'хмуритися, насупитися',
+          pos: 'verb / noun',
+          exEn: 'Why are you frowning? Is something wrong?',
+          exUa: 'Чому ти хмуришся? Щось сталося?',
+        },
+        {
+          id: 52,
+          cat: '4. Мова тіла та жести',
+          en: 'raise your eyebrows',
+          ua: 'підняти брови (від подиву чи сумніву)',
+          pos: 'phrase',
+          exEn: 'He raised his eyebrows in surprise at the price.',
+          exUa: 'Він здивовано підняв брови, побачивши ціну.',
+        },
+
+        // 5. Спорт та рухи
+        {
+          id: 53,
+          cat: '5. Спорт та рухи',
+          en: 'basket',
+          ua: 'баскетбольний кошик',
+          pos: 'noun',
+          exEn: 'He scored a three-point shot right into the basket.',
+          exUa: 'Він закинув триочковий кидок прямо в кошик.',
+        },
+        {
+          id: 54,
+          cat: '5. Спорт та рухи',
+          en: 'belt',
+          ua: 'пояс (у єдиноборствах, важкій атлетиці)',
+          pos: 'noun',
+          exEn: 'She earned her black belt in karate last year.',
+          exUa: 'Минулого року вона здобула чорний пояс із карате.',
+        },
+        {
+          id: 55,
+          cat: '5. Спорт та рухи',
+          en: 'bend',
+          ua: 'згинати(ся), нахилятися',
+          pos: 'verb',
+          exEn: 'Bend your knees when lifting heavy weights.',
+          exUa: 'Згинайте коліна, коли піднімаєте важку вагу.',
+        },
+        {
+          id: 56,
+          cat: '5. Спорт та рухи',
+          en: 'court',
+          ua: 'корт, ігровий майданчик (теніс, баскетбол)',
+          pos: 'noun',
+          exEn: 'The players stepped onto the tennis court.',
+          exUa: 'Гравці вийшли на тенісний корт.',
+        },
+        {
+          id: 57,
+          cat: '5. Спорт та рухи',
+          en: 'dive for the ball',
+          ua: "кинутися в стрибку за м'ячем",
+          pos: 'phrase',
+          exEn: 'The goalkeeper dived for the ball and saved the penalty.',
+          exUa: "Воротар кинувся за м'ячем і відбив пенальті.",
+        },
+        {
+          id: 58,
+          cat: '5. Спорт та рухи',
+          en: 'drop',
+          ua: 'впустити, кинути вниз',
+          pos: 'verb',
+          exEn: "Don't drop the baton during the relay race!",
+          exUa: 'Не впусти естафетну паличку під час забігу!',
+        },
+        {
+          id: 59,
+          cat: '5. Спорт та рухи',
+          en: 'gloves',
+          ua: 'рукавички (боксерські, воротарські)',
+          pos: 'noun',
+          exEn: 'The boxer put on his gloves before the match.',
+          exUa: 'Боксер одягнув рукавички перед боєм.',
+        },
+        {
+          id: 60,
+          cat: '5. Спорт та рухи',
+          en: 'goggles',
+          ua: 'захисні окуляри (для плавання, лиж)',
+          pos: 'noun',
+          exEn: 'Always wear goggles to protect your eyes from chlorine.',
+          exUa: 'Завжди одягайте окуляри для плавання, щоб захистити очі від хлору.',
+        },
+        {
+          id: 61,
+          cat: '5. Спорт та рухи',
+          en: 'hit',
+          ua: "вдарити, відбити (м'яч)",
+          pos: 'verb',
+          exEn: 'Hit the ball as hard as you can!',
+          exUa: "Вдар по м'ячу так сильно, як тільки можеш!",
+        },
+        {
+          id: 62,
+          cat: '5. Спорт та рухи',
+          en: 'hop',
+          ua: 'підстрибувати (на одній нозі)',
+          pos: 'verb',
+          exEn: 'He injured his ankle and had to hop off the field.',
+          exUa: 'Він травмував щиколотку і мусив стрибати з поля на одній нозі.',
+        },
+        {
+          id: 63,
+          cat: '5. Спорт та рухи',
+          en: 'jump',
+          ua: 'стрибати',
+          pos: 'verb',
+          exEn: 'How high can you jump?',
+          exUa: 'Як високо ти можеш стрибнути?',
+        },
+        {
+          id: 64,
+          cat: '5. Спорт та рухи',
+          en: 'kick',
+          ua: 'бити ногою, копати',
+          pos: 'verb',
+          exEn: 'He kicked the ball into the top corner of the net.',
+          exUa: "Він пробив м'яч у верхній кут воріт.",
+        },
+        {
+          id: 65,
+          cat: '5. Спорт та рухи',
+          en: 'knee pads',
+          ua: 'наколінники',
+          pos: 'noun',
+          exEn: 'Volleyball players wear knee pads to prevent injuries.',
+          exUa: 'Волейболісти носять наколінники, щоб уникнути травм.',
+        },
+        {
+          id: 66,
+          cat: '5. Спорт та рухи',
+          en: 'lean',
+          ua: 'нахилятися, схилятися, спиратися',
+          pos: 'verb',
+          exEn: 'Lean forward slightly when sprinting.',
+          exUa: 'Злегка нахиляйтеся вперед під час спринту.',
+        },
+        {
+          id: 67,
+          cat: '5. Спорт та рухи',
+          en: 'leap',
+          ua: 'здійснити великий стрибок, перестрибнути',
+          pos: 'verb / noun',
+          exEn: 'The athlete leaped over the hurdle effortlessly.',
+          exUa: "Спортсмен без зусиль перестрибнув через бар'єр.",
+        },
+        {
+          id: 68,
+          cat: '5. Спорт та рухи',
+          en: 'lift',
+          ua: 'піднімати (вагу)',
+          pos: 'verb',
+          exEn: 'He can lift over 150 kilograms.',
+          exUa: 'Він може підняти понад 150 кілограмів.',
+        },
+        {
+          id: 69,
+          cat: '5. Спорт та рухи',
+          en: 'net',
+          ua: 'сітка (тенісна, футбольна, волейбольна)',
+          pos: 'noun',
+          exEn: 'The tennis ball hit the top of the net.',
+          exUa: "Тенісний м'яч влучив у верхній край сітки.",
+        },
+        {
+          id: 70,
+          cat: '5. Спорт та рухи',
+          en: 'pass',
+          ua: "пасувати, передавати м'яч",
+          pos: 'verb / noun',
+          exEn: 'Pass the ball to the striker!',
+          exUa: 'Віддай пас нападнику!',
+        },
+        {
+          id: 71,
+          cat: '5. Спорт та рухи',
+          en: 'pick up',
+          ua: 'підняти з підлоги / землі',
+          pos: 'phrasal verb',
+          exEn: 'She picked up the tennis ball and prepared to serve.',
+          exUa: "Вона підняла тенісний м'яч і приготувалася подавати.",
+        },
+        {
+          id: 72,
+          cat: '5. Спорт та рухи',
+          en: 'punch',
+          ua: 'бити кулаком',
+          pos: 'verb / noun',
+          exEn: 'In boxing, you are not allowed to punch below the belt.',
+          exUa: 'У боксі заборонено бити нижче пояса.',
+        },
+        {
+          id: 73,
+          cat: '5. Спорт та рухи',
+          en: 'push',
+          ua: 'штовхати, віджиматися',
+          pos: 'verb',
+          exEn: 'The referee penalized him for pushing an opponent.',
+          exUa: 'Суддя оштрафував його за поштовх суперника.',
+        },
+        {
+          id: 74,
+          cat: '5. Спорт та рухи',
+          en: 'racket',
+          ua: 'ракетка',
+          pos: 'noun',
+          exEn: 'I need to restring my badminton racket.',
+          exUa: 'Мені потрібно перетягнути струни на ракетці для бадмінтону.',
+        },
+        {
+          id: 75,
+          cat: '5. Спорт та рухи',
+          en: 'score a goal',
+          ua: 'забити гол',
+          pos: 'phrase',
+          exEn: 'Our team scored a goal in the last minute of the match.',
+          exUa: 'Наша команда забила гол на останній хвилині матчу.',
+        },
+        {
+          id: 76,
+          cat: '5. Спорт та рухи',
+          en: 'sprint',
+          ua: 'бігти на максимальній швидкості, спринт',
+          pos: 'verb / noun',
+          exEn: 'Runners sprinted toward the finish line.',
+          exUa: 'Бігуни рвонули спринтом до фінішної лінії.',
+        },
+        {
+          id: 77,
+          cat: '5. Спорт та рухи',
+          en: 'throw',
+          ua: 'кидати, метати',
+          pos: 'verb',
+          exEn: 'Throw the ball back into play.',
+          exUa: "Вкинь м'яч назад у гру.",
+        },
+        {
+          id: 78,
+          cat: '5. Спорт та рухи',
+          en: 'uniform',
+          ua: 'спортивна форма',
+          pos: 'noun',
+          exEn: 'The team wore their blue and white uniforms.',
+          exUa: 'Команда була одягнена у свою синьо-білу форму.',
+        },
+        {
+          id: 79,
+          cat: '5. Спорт та рухи',
+          en: 'whistle',
+          ua: 'свисток; свистіти',
+          pos: 'noun / verb',
+          exEn: 'The referee blew the final whistle.',
+          exUa: 'Суддя дав фінальний свисток.',
+        },
+
+        // 6. Медицина та перша допомога
+        {
+          id: 80,
+          cat: '6. Медицина та перша допомога',
+          en: 'band-aid',
+          ua: 'лейкопластир',
+          pos: 'noun',
+          exEn: 'Put a band-aid on that small cut on your finger.',
+          exUa: 'Наклей лейкопластир на цей невеликий поріз на пальці.',
+        },
+        {
+          id: 81,
+          cat: '6. Медицина та перша допомога',
+          en: 'bruising',
+          ua: 'синці, гематоми, забій',
+          pos: 'noun',
+          exEn: 'There was severe bruising around his sprained ankle.',
+          exUa: 'Навколо його вивихнутої щиколотки був сильний синець.',
+        },
+        {
+          id: 82,
+          cat: '6. Медицина та перша допомога',
+          en: 'choke',
+          ua: 'давитися, задихатися',
+          pos: 'verb',
+          exEn: 'He started to choke on a piece of meat.',
+          exUa: "Він почав давитися шматком м'яса.",
+        },
+        {
+          id: 83,
+          cat: '6. Медицина та перша допомога',
+          en: 'collapse',
+          ua: 'знепритомніти, впасти без сил',
+          pos: 'verb',
+          exEn: 'She collapsed from exhaustion after the marathon.',
+          exUa: 'Вона знепритомніла від виснаження після марафону.',
+        },
+        {
+          id: 84,
+          cat: '6. Медицина та перша допомога',
+          en: 'start/perform CPR',
+          ua: 'почати / проводити серцево-легеневу реанімацію (СЛР)',
+          pos: 'phrase',
+          exEn: 'Paramedics immediately started performing CPR.',
+          exUa: 'Парамедики негайно почали проводити серцево-легеневу реанімацію.',
+        },
+        {
+          id: 85,
+          cat: '6. Медицина та перша допомога',
+          en: 'dehydration',
+          ua: 'зневоднення',
+          pos: 'noun',
+          exEn: 'Drink plenty of water in hot weather to avoid dehydration.',
+          exUa: 'Пийте багато води у спеку, щоб уникнути зневоднення.',
+        },
+        {
+          id: 86,
+          cat: '6. Медицина та перша допомога',
+          en: 'discharge',
+          ua: 'виписувати з лікарні; виділення',
+          pos: 'verb / noun',
+          exEn: 'The patient will be discharged from the hospital tomorrow.',
+          exUa: 'Пацієнта випишуть із лікарні завтра.',
+        },
+        {
+          id: 87,
+          cat: '6. Медицина та перша допомога',
+          en: 'drowsiness',
+          ua: 'сонливість, млявість',
+          pos: 'noun',
+          exEn: 'This allergy medication may cause drowsiness.',
+          exUa: 'Ці ліки від алергії можуть викликати сонливість.',
+        },
+        {
+          id: 88,
+          cat: '6. Медицина та перша допомога',
+          en: 'fracture',
+          ua: 'перелом (кістки)',
+          pos: 'noun / verb',
+          exEn: 'An X-ray confirmed a hairline fracture in her wrist.',
+          exUa: "Рентген підтвердив тріщину (перелом) у її зап'ясті.",
+        },
+        {
+          id: 89,
+          cat: '6. Медицина та перша допомога',
+          en: 'gauze',
+          ua: 'марля, стерильна серветка / бинт',
+          pos: 'noun',
+          exEn: 'Press sterile gauze firmly against the bleeding wound.',
+          exUa: 'Щільно притисніть стерильну марлю до рани, що кровоточить.',
+        },
+        {
+          id: 90,
+          cat: '6. Медицина та перша допомога',
+          en: 'rinse',
+          ua: 'промивати, полоскати',
+          pos: 'verb',
+          exEn: 'Rinse the burn under cool running water for ten minutes.',
+          exUa: 'Промивайте опік під прохолодною проточною водою протягом десяти хвилин.',
+        },
+        {
+          id: 91,
+          cat: '6. Медицина та перша допомога',
+          en: 'splint',
+          ua: 'шина (медична для фіксації перелому)',
+          pos: 'noun / verb',
+          exEn: 'They put a splint on his broken leg before moving him.',
+          exUa: 'Вони наклали шину на його зламану ногу перед транспортуванням.',
+        },
+        {
+          id: 92,
+          cat: '6. Медицина та перша допомога',
+          en: 'swelling',
+          ua: 'набряк, припухлість',
+          pos: 'noun',
+          exEn: 'Apply an ice pack to reduce the swelling.',
+          exUa: 'Прикладіть пакет із льодом, щоб зменшити набряк.',
+        },
+        {
+          id: 93,
+          cat: '6. Медицина та перша допомога',
+          en: 'tissue',
+          ua: 'паперова серветка; тканина організму',
+          pos: 'noun',
+          exEn: "Could you pass me a tissue? I think I'm going to sneeze.",
+          exUa: 'Чи не міг би ти передати мені серветку? Здається, я зараз чхну.',
+        },
+        {
+          id: 94,
+          cat: '6. Медицина та перша допомога',
+          en: 'topical antiseptic',
+          ua: 'місцевий антисептик (для зовнішнього застосування)',
+          pos: 'noun phrase',
+          exEn: 'Clean the scrape with a topical antiseptic to prevent infection.',
+          exUa: 'Обробить подряпину місцевим антисептиком, щоб запобігти інфекції.',
+        },
+        {
+          id: 95,
+          cat: '6. Медицина та перша допомога',
+          en: 'vomit',
+          ua: 'блювати; блювота',
+          pos: 'verb / noun',
+          exEn: 'Food poisoning can cause nausea and vomiting.',
+          exUa: 'Харчове отруєння може викликати нудоту та блювання.',
+        },
+        {
+          id: 96,
+          cat: '6. Медицина та перша допомога',
+          en: 'wound',
+          ua: 'рана, поранення',
+          pos: 'noun / verb',
+          exEn: 'The nurse cleaned and bandaged the wound.',
+          exUa: "Медсестра очистила та перев'язала рану.",
+        },
+
+        // 7. Робота та умови праці
+        {
+          id: 97,
+          cat: '7. Робота та умови праці',
+          en: 'be laid off',
+          ua: 'бути звільненим через скорочення штату',
+          pos: 'passive verb',
+          exEn: 'Hundreds of workers were laid off when the factory closed.',
+          exUa: 'Сотні працівників потрапили під скорочення, коли завод закрився.',
+        },
+        {
+          id: 98,
+          cat: '7. Робота та умови праці',
+          en: 'employee-friendly (environment)',
+          ua: 'дружнє до працівників середовище, комфортні умови',
+          pos: 'adjective',
+          exEn: 'The startup is famous for its employee-friendly culture.',
+          exUa: 'Стартап відомий своєю дружньою до працівників культурою.',
+        },
+        {
+          id: 99,
+          cat: '7. Робота та умови праці',
+          en: 'relocation package',
+          ua: 'релокаційний пакет (допомога компанії при переїзді)',
+          pos: 'noun',
+          exEn: 'The company offered a generous relocation package to move to Berlin.',
+          exUa: 'Компанія запропонувала щедрий релокаційний пакет для переїзду до Берліна.',
+        },
+        {
+          id: 100,
+          cat: '7. Робота та умови праці',
+          en: 'resign',
+          ua: 'звільнитися за власним бажанням, піти у відставку',
+          pos: 'verb',
+          exEn: 'He decided to resign from his position to start his own business.',
+          exUa: 'Він вирішив звільнитися з посади, щоб відкрити власний бізнес.',
+        },
+        {
+          id: 101,
+          cat: '7. Робота та умови праці',
+          en: 'sabbatical (program)',
+          ua: 'сабатікал (тривала творча відпустка від роботи)',
+          pos: 'noun',
+          exEn: 'After five years at the firm, she took a three-month sabbatical.',
+          exUa: "Після п'яти років у фірмі вона взяла тримісячний сабатікал.",
+        },
+        {
+          id: 102,
+          cat: '7. Робота та умови праці',
+          en: 'severance package',
+          ua: 'вихідна допомога (компенсація при звільненні)',
+          pos: 'noun',
+          exEn: 'Laid-off employees received a six-month severance package.',
+          exUa: 'Скорочені працівники отримали вихідну допомогу розміром у шість зарплат.',
+        },
+        {
+          id: 103,
+          cat: '7. Робота та умови праці',
+          en: 'six-figure salary',
+          ua: 'шестизначна зарплата (від 100 000 на рік)',
+          pos: 'noun phrase',
+          exEn: 'Senior software engineers often earn a six-figure salary.',
+          exUa: 'Старші розробники програмного забезпечення часто отримують шестизначну зарплату.',
+        },
+        {
+          id: 104,
+          cat: '7. Робота та умови праці',
+          en: 'paid parental leave',
+          ua: 'оплачувана декретна відпустка (для батьків)',
+          pos: 'noun phrase',
+          exEn: 'Both mothers and fathers get 16 weeks of paid parental leave.',
+          exUa: 'І матері, і батьки отримують 16 тижнів оплачуваної відпустки по догляду за дитиною.',
+        },
+        {
+          id: 105,
+          cat: '7. Робота та умови праці',
+          en: 'tuition reimbursement',
+          ua: 'компенсація витрат на навчання роботодавцем',
+          pos: 'noun phrase',
+          exEn: "I used my company's tuition reimbursement program to get an MBA.",
+          exUa: 'Я скористався програмою компенсації навчання від компанії, щоб здобути MBA.',
+        },
+        {
+          id: 106,
+          cat: '7. Робота та умови праці',
+          en: 'home office',
+          ua: 'робота з дому, віддалений офіс',
+          pos: 'noun',
+          exEn: 'Our team works from the home office three days a week.',
+          exUa: 'Наша команда працює з дому три дні на тиждень.',
+        },
+        {
+          id: 107,
+          cat: '7. Робота та умови праці',
+          en: 'equitable workplace',
+          ua: 'справедливе та рівноправне робоче середовище',
+          pos: 'noun phrase',
+          exEn: 'HR is working hard to build an inclusive and equitable workplace.',
+          exUa: 'HR наполегливо працює над створенням інклюзивного та справедливого робочого середовища.',
+        },
+        {
+          id: 108,
+          cat: '7. Робота та умови праці',
+          en: 'digital perks',
+          ua: 'цифрові бонуси / пільги (підписки, обладнання тощо)',
+          pos: 'noun phrase',
+          exEn: 'Digital perks include free streaming subscriptions and cloud storage.',
+          exUa: 'Цифрові бонуси включають безкоштовні підписки на сервіси та хмарне сховище.',
+        },
+        {
+          id: 109,
+          cat: '7. Робота та умови праці',
+          en: 'well-established',
+          ua: 'давно заснований, авторитетний, стабільний',
+          pos: 'adjective',
+          exEn: 'She joined a well-established law firm in London.',
+          exUa: 'Вона приєдналася до авторитетної юридичної фірми в Лондоні.',
+        },
+
+        // 8. Ділова лексика та лідерство
+        {
+          id: 110,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'an excellent fit for his position',
+          ua: 'ідеально підходить для цієї посади',
+          pos: 'phrase',
+          exEn: 'With his leadership skills, he is an excellent fit for this position.',
+          exUa: 'З його лідерськими навичками він ідеально підходить для цієї посади.',
+        },
+        {
+          id: 111,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'be in charge of',
+          ua: 'відповідати за, керувати чимось',
+          pos: 'phrase',
+          exEn: 'Sarah is in charge of the marketing department.',
+          exUa: 'Сара відповідає за відділ маркетингу.',
+        },
+        {
+          id: 112,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'be listed on',
+          ua: 'бути вказаним у списку / на платформі / біржі',
+          pos: 'passive verb',
+          exEn: 'All requirements are listed on our careers page.',
+          exUa: 'Усі вимоги вказані на нашій сторінці вакансій.',
+        },
+        {
+          id: 113,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'be requested',
+          ua: 'вимагатися, бути запитаним',
+          pos: 'passive verb',
+          exEn: 'References will be requested at the final stage.',
+          exUa: 'Рекомендації будуть запитані на фінальному етапі.',
+        },
+        {
+          id: 114,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'consideration',
+          ua: 'розгляд, увага, врахування',
+          pos: 'noun',
+          exEn: 'Thank you for your time and consideration of my application.',
+          exUa: 'Дякую за ваш час і розгляд моєї заявки.',
+        },
+        {
+          id: 115,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'excel at',
+          ua: 'бути неперевершеним у чомусь, досягати великих успіхів',
+          pos: 'verb',
+          exEn: 'She excels at negotiating complex international deals.',
+          exUa: 'Вона блискуче справляється з веденням складних міжнародних переговорів.',
+        },
+        {
+          id: 116,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'possess',
+          ua: 'володіти, мати (якості, навички)',
+          pos: 'verb',
+          exEn: 'Candidates must possess strong analytical skills.',
+          exUa: 'Кандидати повинні володіти сильними аналітичними навичками.',
+        },
+        {
+          id: 117,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'stay ahead of the curve',
+          ua: 'бути на крок попереду, випереджати тенденції',
+          pos: 'idiom',
+          exEn: 'We invest in R&D to stay ahead of the curve.',
+          exUa: 'Ми інвестуємо в дослідження, щоб залишатися на крок попереду конкурентів.',
+        },
+        {
+          id: 118,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'strive for',
+          ua: 'прагнути до чогось, докладати зусиль',
+          pos: 'verb',
+          exEn: 'Our company always strives for excellence in customer service.',
+          exUa: 'Наша компанія завжди прагне досконалості в обслуговуванні клієнтів.',
+        },
+        {
+          id: 119,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'superior',
+          ua: 'вищий за якістю, чудовий; керівник',
+          pos: 'adjective / noun',
+          exEn: 'This model offers superior performance compared to older versions.',
+          exUa: 'Ця модель забезпечує вищу продуктивність порівняно зі старими версіями.',
+        },
+        {
+          id: 120,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'take the lead in',
+          ua: 'взяти на себе ініціативу / лідерство у чомусь',
+          pos: 'phrase',
+          exEn: 'Mark agreed to take the lead in organizing the conference.',
+          exUa: 'Марк погодився взяти на себе лідерство в організації конференції.',
+        },
+        {
+          id: 121,
+          cat: '8. Ділова лексика та лідерство',
+          en: 'a variety of',
+          ua: 'різноманіття, низка, широкий вибір',
+          pos: 'quantifier',
+          exEn: 'The role involves handling a variety of administrative tasks.',
+          exUa: 'Ця роль передбачає виконання різноманітних адміністративних завдань.',
+        },
+
+        // 9. Емоції та враження (-ed / -ing)
+        {
+          id: 122,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'thrilled / thrilling',
+          ua: 'у захваті / захопливий, хвилюючий',
+          pos: 'adjectives',
+          exEn: 'We are thrilled about the thrilling news of our victory!',
+          exUa: 'Ми в захваті від захопливої новини про нашу перемогу!',
+        },
+        {
+          id: 123,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'astonished / astonishing',
+          ua: 'приголомшений, вражений / дивовижний, вражаючий',
+          pos: 'adjectives',
+          exEn: 'I was astonished by her astonishing memory.',
+          exUa: "Я був вражений її дивовижною пам'яттю.",
+        },
+        {
+          id: 124,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'depressed / depressing',
+          ua: 'пригнічений / гнітючий, депресивний',
+          pos: 'adjectives',
+          exEn: "Rainy weather makes me feel depressed; it's so depressing.",
+          exUa: 'Дощова погода пригнічує мене; вона така гнітюча.',
+        },
+        {
+          id: 125,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'terrified / terrifying',
+          ua: 'наляканий до жаху / жахливий',
+          pos: 'adjectives',
+          exEn: 'She was terrified during the terrifying thunderstorm.',
+          exUa: 'Вона була налякана до жаху під час тієї жахливої грози.',
+        },
+        {
+          id: 126,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'fascinated / fascinating',
+          ua: 'зачарований, захоплений / захоплюючий, надзвичайно цікавий',
+          pos: 'adjectives',
+          exEn: "I've always been fascinated by fascinating space documentaries.",
+          exUa: 'Мене завжди захоплювали цікаві документальні фільми про космос.',
+        },
+        {
+          id: 127,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'confused / confusing',
+          ua: 'розгублений, спантеличений / заплутаний, незрозумілий',
+          pos: 'adjectives',
+          exEn: 'Students felt confused by the confusing instructions.',
+          exUa: 'Студенти розгубилися через заплутані інструкції.',
+        },
+        {
+          id: 128,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'frustrated / frustrating',
+          ua: 'розчарований, засмучений / прикрий, виснажливий',
+          pos: 'adjectives',
+          exEn: "It's frustrating when slow Wi-Fi makes you feel frustrated.",
+          exUa: 'Це дратує, коли повільний Wi-Fi викликає відчуття безсилля.',
+        },
+        {
+          id: 129,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'annoyed / annoying',
+          ua: 'роздратований / дратівливий, надокучливий',
+          pos: 'adjectives',
+          exEn: 'He was annoyed by the annoying buzzing sound.',
+          exUa: 'Його дратувало це надокучливе дзижчання.',
+        },
+        {
+          id: 130,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'satisfied / satisfying',
+          ua: 'задоволений / приємний, такий, що приносить задоволення',
+          pos: 'adjectives',
+          exEn: 'Finishing a tough project is a deeply satisfying feeling.',
+          exUa: 'Завершення складного проєкту дарує глибоке відчуття задоволення.',
+        },
+        {
+          id: 131,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'embarrassed / embarrassing',
+          ua: 'зніяковілий, засоромлений / ніяковий, ганебний',
+          pos: 'adjectives',
+          exEn: 'I felt so embarrassed after that embarrassing mistake.',
+          exUa: 'Мені було так ніяково після тієї прикрої помилки.',
+        },
+        {
+          id: 132,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'stunned / stunning',
+          ua: 'ошелешений, приголомшений / приголомшливий, неймовірно красивий',
+          pos: 'adjectives',
+          exEn: 'We stood stunned by the stunning mountain view.',
+          exUa: 'Ми стояли приголомшені неймовірним краєвидом на гори.',
+        },
+        {
+          id: 133,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'intimidated / intimidating',
+          ua: 'заляканий, невпевнений / лякаючий, грізний',
+          pos: 'adjectives',
+          exEn: "Don't feel intimidated by his intimidating appearance.",
+          exUa: 'Не лякайтеся його грізного вигляду.',
+        },
+        {
+          id: 134,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'disheartened / disheartening',
+          ua: 'занепалий духом, зневірений / зневірюючий, невтішний',
+          pos: 'adjectives',
+          exEn: 'The team felt disheartened by the disheartening test results.',
+          exUa: 'Команда занепала духом через невтішні результати тестів.',
+        },
+        {
+          id: 135,
+          cat: '9. Емоції та враження (-ed / -ing)',
+          en: 'overwhelmed / overwhelming',
+          ua: 'перевантажений, приголомшений емоціями / непосильний, всеохоплюючий',
+          pos: 'adjectives',
+          exEn: 'She felt overwhelmed by the overwhelming amount of work.',
+          exUa: 'Вона почувалася розгубленою через величезний обсяг роботи.',
+        },
+
+        // 10. Оцінка та критика
+        {
+          id: 136,
+          cat: '10. Оцінка та критика',
+          en: 'controversial',
+          ua: 'суперечливий, скандальний, дискусійний',
+          pos: 'adjective',
+          exEn: 'The new law sparked a controversial debate in parliament.',
+          exUa: 'Новий закон викликав суперечливі дебати в парламенті.',
+        },
+        {
+          id: 137,
+          cat: '10. Оцінка та критика',
+          en: 'dazzling',
+          ua: 'сліпучий, блискучий, вражаючий',
+          pos: 'adjective',
+          exEn: 'She gave a dazzling performance on Broadway.',
+          exUa: 'Вона показала блискучий виступ на Бродвеї.',
+        },
+        {
+          id: 138,
+          cat: '10. Оцінка та критика',
+          en: 'exquisite',
+          ua: 'вишуканий, витончений, бездоганний',
+          pos: 'adjective',
+          exEn: 'The restaurant serves exquisite French cuisine.',
+          exUa: 'У ресторані подають вишукану французьку кухню.',
+        },
+        {
+          id: 139,
+          cat: '10. Оцінка та критика',
+          en: 'extreme',
+          ua: 'екстремальний, крайній, надмірний',
+          pos: 'adjective',
+          exEn: 'Extreme weather events are becoming more frequent.',
+          exUa: 'Екстремальні погодні явища стають дедалі частішими.',
+        },
+        {
+          id: 140,
+          cat: '10. Оцінка та критика',
+          en: 'far-fetched',
+          ua: 'надуманий, малоймовірний, притягнутий за вуха',
+          pos: 'adjective',
+          exEn: 'The plot of that sci-fi movie seemed a bit far-fetched.',
+          exUa: 'Сюжет того науково-фантастичного фільму здався трохи надуманим.',
+        },
+        {
+          id: 141,
+          cat: '10. Оцінка та критика',
+          en: 'infuriating',
+          ua: 'нестерпний, такий, що доводить до сказу',
+          pos: 'adjective',
+          exEn: 'It is infuriating when customer support ignores your emails.',
+          exUa: 'Доводить до сказу, коли служба підтримки ігнорує ваші листи.',
+        },
+        {
+          id: 142,
+          cat: '10. Оцінка та критика',
+          en: 'memorable',
+          ua: "пам'ятний, незабутній",
+          pos: 'adjective',
+          exEn: 'Our trip to Lviv was truly memorable.',
+          exUa: 'Наша поїздка до Львова була справді незабутньою.',
+        },
+        {
+          id: 143,
+          cat: '10. Оцінка та критика',
+          en: 'moving',
+          ua: 'зворушливий, душевний',
+          pos: 'adjective',
+          exEn: 'It was such a moving speech that many people cried.',
+          exUa: 'Це була настільки зворушлива промова, що багато людей розплакалися.',
+        },
+        {
+          id: 144,
+          cat: '10. Оцінка та критика',
+          en: 'out there',
+          ua: 'екстравагантний, дивакуватий, нестандартний',
+          pos: 'adjective (informal)',
+          exEn: 'Some of his fashion designs are really out there.',
+          exUa: 'Деякі з його дизайнерських ідей в одязі справді екстравагантні.',
+        },
+        {
+          id: 145,
+          cat: '10. Оцінка та критика',
+          en: 'out-of-the-box',
+          ua: 'нестандартний, креативний, поза шаблонами',
+          pos: 'adjective',
+          exEn: 'We need out-of-the-box thinking to beat our competitors.',
+          exUa: 'Нам потрібне нестандартне мислення, щоб обійти конкурентів.',
+        },
+        {
+          id: 146,
+          cat: '10. Оцінка та критика',
+          en: 'overrated',
+          ua: 'переоцінений',
+          pos: 'adjective',
+          exEn: 'In my opinion, that luxury brand is completely overrated.',
+          exUa: 'На мою думку, цей люксовий бренд абсолютно переоцінений.',
+        },
+        {
+          id: 147,
+          cat: '10. Оцінка та критика',
+          en: 'remarkable',
+          ua: 'видатний, дивовижний, примітний',
+          pos: 'adjective',
+          exEn: 'She has made remarkable progress in learning English.',
+          exUa: 'Вона досягла вражаючого прогресу у вивченні англійської.',
+        },
+        {
+          id: 148,
+          cat: '10. Оцінка та критика',
+          en: 'sophisticated',
+          ua: 'витончений, складний, високотехнологічний',
+          pos: 'adjective',
+          exEn: 'Modern smartphones use sophisticated facial recognition.',
+          exUa: 'Сучасні смартфони використовують складне розпізнавання обличчя.',
+        },
+        {
+          id: 149,
+          cat: '10. Оцінка та критика',
+          en: 'surreal',
+          ua: 'сюрреалістичний, нереальний, як уві сні',
+          pos: 'adjective',
+          exEn: 'Walking through the empty city at dawn felt surreal.',
+          exUa: 'Прогулянка порожнім містом на світанку здавалася нереальною.',
+        },
+        {
+          id: 150,
+          cat: '10. Оцінка та критика',
+          en: 'unorthodox',
+          ua: 'нетрадиційний, незвичайний, нестандартний',
+          pos: 'adjective',
+          exEn: 'His teaching methods are unorthodox, yet very effective.',
+          exUa: 'Його методи викладання нетрадиційні, проте дуже ефективні.',
+        },
+
+        // 11. Час та інновації
+        {
+          id: 151,
+          cat: '11. Час та інновації',
+          en: 'eternal',
+          ua: 'вічний, нескінченний',
+          pos: 'adjective',
+          exEn: 'Ancient monuments symbolize a desire for eternal fame.',
+          exUa: "Стародавні пам'ятники символізують прагнення до вічної слави.",
+        },
+        {
+          id: 152,
+          cat: '11. Час та інновації',
+          en: 'for good',
+          ua: 'назавжди, остаточно',
+          pos: 'idiom',
+          exEn: 'They packed their bags and left the city for good.',
+          exUa: 'Вони спакували валізи й поїхали з міста назавжди.',
+        },
+        {
+          id: 153,
+          cat: '11. Час та інновації',
+          en: 'for the time being',
+          ua: 'на даний момент, поки що, тимчасово',
+          pos: 'idiom',
+          exEn: 'You can use my laptop for the time being.',
+          exUa: 'Поки що ти можеш користуватися моїм ноутбуком.',
+        },
+        {
+          id: 154,
+          cat: '11. Час та інновації',
+          en: 'temporary',
+          ua: 'тимчасовий',
+          pos: 'adjective',
+          exEn: 'This is just a temporary solution until we fix the server.',
+          exUa: 'Це лише тимчасове рішення, доки ми не полагодимо сервер.',
+        },
+        {
+          id: 155,
+          cat: '11. Час та інновації',
+          en: 'breakthrough',
+          ua: 'прорив, велике досягнення',
+          pos: 'noun',
+          exEn: 'Scientists announced a major breakthrough in cancer research.',
+          exUa: 'Вчені оголосили про значний прорив у дослідженні раку.',
+        },
+        {
+          id: 156,
+          cat: '11. Час та інновації',
+          en: 'groundbreaking',
+          ua: 'новаторський, революційний',
+          pos: 'adjective',
+          exEn: 'Her groundbreaking discovery changed modern physics.',
+          exUa: 'Її новаторське відкриття змінило сучасну фізику.',
+        },
+        {
+          id: 157,
+          cat: '11. Час та інновації',
+          en: '“Better safe than sorry” mindset',
+          ua: 'принцип «береженого Бог береже» / краще перестрахуватися',
+          pos: 'phrase',
+          exEn: "With a 'better safe than sorry' mindset, we backed up all files.",
+          exUa: 'Керуючись принципом «краще перестрахуватися», ми зробили резервну копію всіх файлів.',
+        },
+        {
+          id: 158,
+          cat: '11. Час та інновації',
+          en: 'to slow things down',
+          ua: 'уповільнити темп, пригальмувати процеси',
+          pos: 'phrase',
+          exEn: 'Too much bureaucracy can slow things down in a company.',
+          exUa: 'Надмірна бюрократія може уповільнити процеси в компанії.',
+        },
+        {
+          id: 159,
+          cat: '11. Час та інновації',
+          en: 'to tackle problems',
+          ua: 'вирішувати проблеми, братися за складні завдання',
+          pos: 'phrase',
+          exEn: 'We need a proactive strategy to tackle these problems.',
+          exUa: 'Нам потрібна проактивна стратегія для вирішення цих проблем.',
+        },
+        {
+          id: 160,
+          cat: '11. Час та інновації',
+          en: 'to tweak',
+          ua: 'підкоригувати, трохи налаштувати, вдосконалити',
+          pos: 'verb',
+          exEn: "Let's tweak the design slightly before launching the app.",
+          exUa: 'Давайте трохи підкоригуємо дизайн перед запуском застосунку.',
+        },
+        {
+          id: 161,
+          cat: '11. Час та інновації',
+          en: 'a game-changing idea',
+          ua: 'ідея, що кардинально змінює правила гри',
+          pos: 'noun phrase',
+          exEn: 'Cloud computing proved to be a game-changing idea.',
+          exUa: 'Хмарні обчислення виявилися ідеєю, що змінила правила гри.',
+        },
+        {
+          id: 162,
+          cat: '11. Час та інновації',
+          en: 'The pace of innovation',
+          ua: 'темп інновацій',
+          pos: 'noun phrase',
+          exEn: 'The pace of innovation in AI is astonishing.',
+          exUa: 'Темп інновацій у сфері ШІ вражає.',
+        },
+
+        // 12. Фразові дієслова
+        {
+          id: 163,
+          cat: '12. Фразові дієслова',
+          en: 'add up to smth',
+          ua: 'складати в сумі; зводитися до чогось',
+          pos: 'phrasal verb',
+          exEn: 'All these small expenses add up to a huge amount.',
+          exUa: 'Усі ці дрібні витрати в сумі складають величезну суму.',
+        },
+        {
+          id: 164,
+          cat: '12. Фразові дієслова',
+          en: 'come down to smth',
+          ua: 'зводитися до (головної причини / суті)',
+          pos: 'phrasal verb',
+          exEn: 'In the end, success comes down to hard work.',
+          exUa: 'Зрештою, успіх зводиться до наполегливої праці.',
+        },
+        {
+          id: 165,
+          cat: '12. Фразові дієслова',
+          en: 'cut down on smth',
+          ua: 'скоротити споживання чогось, зменшити',
+          pos: 'phrasal verb',
+          exEn: "I'm trying to cut down on sugar and caffeine.",
+          exUa: 'Я намагаюся зменшити споживання цукру та кофеїну.',
+        },
+        {
+          id: 166,
+          cat: '12. Фразові дієслова',
+          en: 'end up',
+          ua: 'зрештою опинитися, закінчити чимось',
+          pos: 'phrasal verb',
+          exEn: 'We got lost and ended up in a tiny village.',
+          exUa: 'Ми заблукали і зрештою опинилися в крихітному селі.',
+        },
+        {
+          id: 167,
+          cat: '12. Фразові дієслова',
+          en: 'get rid of smth',
+          ua: 'позбутися чогось',
+          pos: 'phrasal verb',
+          exEn: "It's time to get rid of old clothes you never wear.",
+          exUa: 'Час позбутися старого одягу, який ти ніколи не носиш.',
+        },
+        {
+          id: 168,
+          cat: '12. Фразові дієслова',
+          en: 'go down',
+          ua: 'знижуватися, падати (про ціни, рівень)',
+          pos: 'phrasal verb',
+          exEn: 'Fuel prices finally started to go down.',
+          exUa: 'Ціни на пальне нарешті почали знижуватися.',
+        },
+        {
+          id: 169,
+          cat: '12. Фразові дієслова',
+          en: 'go through smth',
+          ua: 'пережити, пройти через випробування; переглянути',
+          pos: 'phrasal verb',
+          exEn: 'She is going through a difficult time right now.',
+          exUa: 'Зараз вона переживає складний період.',
+        },
+        {
+          id: 170,
+          cat: '12. Фразові дієслова',
+          en: 'hold on to smth',
+          ua: 'триматися за щось, зберігати',
+          pos: 'phrasal verb',
+          exEn: 'Hold on to your receipt in case you need a refund.',
+          exUa: 'Збережіть чек на випадок, якщо знадобиться повернення коштів.',
+        },
+        {
+          id: 171,
+          cat: '12. Фразові дієслова',
+          en: 'try smth out',
+          ua: 'випробувати, протестувати щось',
+          pos: 'phrasal verb',
+          exEn: 'I want to try out this new language learning app.',
+          exUa: 'Я хочу випробувати цей новий застосунок для вивчення мов.',
+        },
+        {
+          id: 172,
+          cat: '12. Фразові дієслова',
+          en: 'work out',
+          ua: 'налагоджуватися, вдаватися; тренуватися',
+          pos: 'phrasal verb',
+          exEn: "Don't worry, everything will work out for the best.",
+          exUa: 'Не хвилюйся, усе складеться якнайкраще.',
+        },
+
+        // 13. Медіа та новини
+        {
+          id: 173,
+          cat: '13. Медіа та новини',
+          en: 'breaking news',
+          ua: 'термінові новини, блискавка',
+          pos: 'noun',
+          exEn: 'The TV program was interrupted for breaking news.',
+          exUa: 'Телепрограму перервали для випуску термінових новин.',
+        },
+        {
+          id: 174,
+          cat: '13. Медіа та новини',
+          en: 'broadcast',
+          ua: 'транслювати; ефір, трансляція',
+          pos: 'verb / noun',
+          exEn: 'The concert will be broadcast live across Europe.',
+          exUa: 'Концерт транслюватиметься наживо по всій Європі.',
+        },
+        {
+          id: 175,
+          cat: '13. Медіа та новини',
+          en: 'caption',
+          ua: 'підпис під фото / відео, субтитри',
+          pos: 'noun',
+          exEn: 'She wrote a funny caption for her Instagram photo.',
+          exUa: 'Вона написала кумедний підпис до свого фото в Instagram.',
+        },
+        {
+          id: 176,
+          cat: '13. Медіа та новини',
+          en: 'citizen journalism',
+          ua: 'громадянська журналістика (репортажі очевидців)',
+          pos: 'noun',
+          exEn: 'Social media has fueled the rise of citizen journalism.',
+          exUa: 'Соцмережі сприяли розвитку громадянської журналістики.',
+        },
+        {
+          id: 177,
+          cat: '13. Медіа та новини',
+          en: 'cover',
+          ua: 'висвітлювати (подію в медіа)',
+          pos: 'verb',
+          exEn: 'Dozens of reporters were sent to cover the election.',
+          exUa: 'Десятки репортерів відправили висвітлювати вибори.',
+        },
+        {
+          id: 178,
+          cat: '13. Медіа та новини',
+          en: 'credible',
+          ua: 'надійний, достовірний, заслуговуючий на довіру',
+          pos: 'adjective',
+          exEn: 'Always verify information using credible news sources.',
+          exUa: 'Завжди перевіряйте інформацію, використовуючи достовірні джерела новин.',
+        },
+        {
+          id: 179,
+          cat: '13. Медіа та новини',
+          en: 'eyewitness report',
+          ua: 'свідчення очевидця, репортаж з місця подій',
+          pos: 'noun phrase',
+          exEn: 'The article included an eyewitness report from the scene.',
+          exUa: 'Стаття містила репортаж очевидця з місця події.',
+        },
+        {
+          id: 180,
+          cat: '13. Медіа та новини',
+          en: 'headline',
+          ua: 'заголовок (статті, новини)',
+          pos: 'noun',
+          exEn: 'The scandal made front-page headlines yesterday.',
+          exUa: 'Учора цей скандал потрапив у заголовки перших шпальт.',
+        },
+        {
+          id: 181,
+          cat: '13. Медіа та новини',
+          en: 'plagiarize',
+          ua: 'займатися плагіатом, красти чужий текст/ідеї',
+          pos: 'verb',
+          exEn: 'The journalist was fired after being caught plagiarizing.',
+          exUa: 'Журналіста звільнили після того, як викрили у плагіаті.',
+        },
+        {
+          id: 182,
+          cat: '13. Медіа та новини',
+          en: 'post',
+          ua: 'публікувати допис; публікація',
+          pos: 'verb / noun',
+          exEn: 'Think twice before you post personal details online.',
+          exUa: 'Двічі подумайте, перш ніж публікувати особисті дані в мережі.',
+        },
+        {
+          id: 183,
+          cat: '13. Медіа та новини',
+          en: 'press',
+          ua: 'преса, ЗМІ',
+          pos: 'noun',
+          exEn: 'Freedom of the press is essential in a democracy.',
+          exUa: 'Свобода преси є надзвичайно важливою в демократії.',
+        },
+        {
+          id: 184,
+          cat: '13. Медіа та новини',
+          en: 'tweeting',
+          ua: 'публікація твітів (повідомлень у X/Twitter)',
+          pos: 'noun / verb',
+          exEn: 'Politicians often use tweeting to communicate directly with voters.',
+          exUa: 'Політики часто використовують твіти для прямого спілкування з виборцями.',
+        },
+
+        // 14. Вплив та наслідки (дієслова)
+        {
+          id: 185,
+          cat: '14. Вплив та наслідки',
+          en: 'bring about',
+          ua: 'спричинити, призвести до змін',
+          pos: 'phrasal verb',
+          exEn: 'The new technology brought about major changes in medicine.',
+          exUa: 'Нова технологія призвела до значних змін у медицині.',
+        },
+        {
+          id: 186,
+          cat: '14. Вплив та наслідки',
+          en: 'cause',
+          ua: 'викликати, спричиняти; причина',
+          pos: 'verb / noun',
+          exEn: 'Heavy rain caused severe flooding in the region.',
+          exUa: 'Сильний дощ спричинив серйозну повінь у регіоні.',
+        },
+        {
+          id: 187,
+          cat: '14. Вплив та наслідки',
+          en: 'evoke',
+          ua: 'викликати (спогади, емоції, почуття)',
+          pos: 'verb',
+          exEn: 'That old song always evokes childhood memories.',
+          exUa: 'Ця стара пісня завжди викликає спогади дитинства.',
+        },
+        {
+          id: 188,
+          cat: '14. Вплив та наслідки',
+          en: 'generate',
+          ua: 'генерувати, створювати, виробляти',
+          pos: 'verb',
+          exEn: 'The viral video generated millions of views overnight.',
+          exUa: 'Вірусне відео зібрало мільйони переглядів за одну ніч.',
+        },
+        {
+          id: 189,
+          cat: '14. Вплив та наслідки',
+          en: 'produce',
+          ua: 'виробляти, створювати, давати результат',
+          pos: 'verb',
+          exEn: 'The factory produces eco-friendly packaging.',
+          exUa: 'Фабрика виробляє екологічне пакування.',
+        },
+        {
+          id: 190,
+          cat: '14. Вплив та наслідки',
+          en: 'provoke',
+          ua: 'провокувати, викликати (реакцію, суперечку)',
+          pos: 'verb',
+          exEn: 'His remarks provoked an angry reaction from the crowd.',
+          exUa: 'Його зауваження спровокували гнівну реакцію натовпу.',
+        },
+        {
+          id: 191,
+          cat: '14. Вплив та наслідки',
+          en: 'spark off',
+          ua: 'спровокувати, дати поштовх, запалити (конфлікт/дискусію)',
+          pos: 'phrasal verb',
+          exEn: 'The announcement sparked off widespread protests.',
+          exUa: 'Оголошення спровокувало масові протести.',
+        },
+
+        // 15. Контент та технології
+        {
+          id: 192,
+          cat: '15. Контент та технології',
+          en: 'to stand out',
+          ua: 'виділятися, вирізнятися з-поміж інших',
+          pos: 'phrasal verb',
+          exEn: 'Good design helps a brand stand out in a crowded market.',
+          exUa: 'Гарний дизайн допомагає бренду виділятися на перенасиченому ринку.',
+        },
+        {
+          id: 193,
+          cat: '15. Контент та технології',
+          en: 'diverse and relatable content',
+          ua: 'різноманітний і близький аудиторії контент',
+          pos: 'noun phrase',
+          exEn: 'Creators succeed when they make diverse and relatable content.',
+          exUa: 'Автори досягають успіху, коли створюють різноманітний і зрозумілий людям контент.',
+        },
+        {
+          id: 194,
+          cat: '15. Контент та технології',
+          en: 'snappy clips',
+          ua: 'динамічні, короткі та яскраві відеоролики',
+          pos: 'noun phrase',
+          exEn: 'Viewers on TikTok love snappy clips that get straight to the point.',
+          exUa: 'Глядачі в TikTok люблять динамічні короткі ролики одразу по суті.',
+        },
+        {
+          id: 195,
+          cat: '15. Контент та технології',
+          en: 'quick-witted',
+          ua: 'кмітливий, швидкий на розум, дотепний',
+          pos: 'adjective',
+          exEn: 'The podcast host is charming and quick-witted.',
+          exUa: 'Ведучий подкасту чарівний і дуже кмітливий.',
+        },
+        {
+          id: 196,
+          cat: '15. Контент та технології',
+          en: 'to convey a message',
+          ua: 'донести думку / повідомлення / ідею',
+          pos: 'phrase',
+          exEn: 'A great advertisement conveys a clear message in seconds.',
+          exUa: 'Чудова реклама доносить чітке повідомлення за лічені секунди.',
+        },
+        {
+          id: 197,
+          cat: '15. Контент та технології',
+          en: 'to cater to someone’s preference',
+          ua: 'задовольняти чиїсь вподобання, підлаштовуватися під смак',
+          pos: 'phrase',
+          exEn: "Streaming algorithms cater to each user's preferences.",
+          exUa: 'Стрімінгові алгоритми підлаштовуються під уподобання кожного користувача.',
+        },
+        {
+          id: 198,
+          cat: '15. Контент та технології',
+          en: 'tech-savvy',
+          ua: 'технічно підкований, добре розбирається в гаджетах',
+          pos: 'adjective',
+          exEn: "Today's teenagers are extremely tech-savvy.",
+          exUa: 'Сучасні підлітки надзвичайно добре розбираються в технологіях.',
+        },
+        {
+          id: 199,
+          cat: '15. Контент та технології',
+          en: 'to bring something new to the table',
+          ua: 'запропонувати щось нове, зробити свіжий внесок',
+          pos: 'idiom',
+          exEn: 'Every team member brings something new to the table.',
+          exUa: 'Кожен член команди привносить щось нове у спільну справу.',
+        },
+        {
+          id: 200,
+          cat: '15. Контент та технології',
+          en: 'to be at ease with technology',
+          ua: 'вільно й легко почуватися з технологіями',
+          pos: 'phrase',
+          exEn: 'Employees need to be at ease with modern digital tools.',
+          exUa: 'Працівники повинні вільно володіти сучасними цифровими інструментами.',
+        },
+        {
+          id: 201,
+          cat: '15. Контент та технології',
+          en: 'to resonate with someone',
+          ua: 'знаходити відгук у душі, бути близьким комусь',
+          pos: 'phrase',
+          exEn: 'Her honest story resonated with millions of readers.',
+          exUa: 'Її щира історія знайшла відгук у мільйонів читачів.',
+        },
+
+        // 16. Сім'я та стосунки
+        {
+          id: 202,
+          cat: "16. Сім'я та стосунки",
+          en: 'bi-racial family',
+          ua: "дворасова сім'я",
+          pos: 'noun phrase',
+          exEn: 'They raised their children in a loving bi-racial family.',
+          exUa: "Вони виховали дітей у люблячій дворасовій сім'ї.",
+        },
+        {
+          id: 203,
+          cat: "16. Сім'я та стосунки",
+          en: 'blended family',
+          ua: "зведена сім'я (де є діти від попередніх шлюбів)",
+          pos: 'noun phrase',
+          exEn: 'Building trust takes patience in a blended family.',
+          exUa: "Побудова довіри у зведеній сім'ї вимагає терпіння.",
+        },
+        {
+          id: 204,
+          cat: "16. Сім'я та стосунки",
+          en: 'cohabitation',
+          ua: 'спільне проживання без офіційного шлюбу',
+          pos: 'noun',
+          exEn: 'Cohabitation before marriage has become very common.',
+          exUa: 'Спільне проживання до шлюбу стало дуже поширеним явищем.',
+        },
+        {
+          id: 205,
+          cat: "16. Сім'я та стосунки",
+          en: 'household',
+          ua: 'домогосподарство, родина, побут',
+          pos: 'noun',
+          exEn: 'In our household, everyone shares the chores.',
+          exUa: "У нашій родині всі ділять хатні обов'язки порівну.",
+        },
+        {
+          id: 206,
+          cat: "16. Сім'я та стосунки",
+          en: 'joint custody',
+          ua: 'спільна опіка над дитиною (після розлучення)',
+          pos: 'noun phrase',
+          exEn: 'The divorced parents agreed on joint custody of their son.',
+          exUa: 'Розлучені батьки домовилися про спільну опіку над сином.',
+        },
+        {
+          id: 207,
+          cat: "16. Сім'я та стосунки",
+          en: 'multi-ethnic family',
+          ua: "багатонаціональна / поліетнічна сім'я",
+          pos: 'noun phrase',
+          exEn: 'Growing up in a multi-ethnic family taught her three languages.',
+          exUa: "Виховання в багатонаціональній сім'ї навчило її трьох мов.",
+        },
+        {
+          id: 208,
+          cat: "16. Сім'я та стосунки",
+          en: 'nuclear family',
+          ua: "нуклеарна сім'я (батьки та діти)",
+          pos: 'noun phrase',
+          exEn: 'A traditional nuclear family consists of two parents and their children.',
+          exUa: "Традиційна нуклеарна сім'я складається з двох батьків та їхніх дітей.",
+        },
+        {
+          id: 209,
+          cat: "16. Сім'я та стосунки",
+          en: 'offspring',
+          ua: 'нащадки, потомство, діти',
+          pos: 'noun',
+          exEn: 'Parents naturally want the best for their offspring.',
+          exUa: 'Батьки природно бажають найкращого для своїх нащадків.',
+        },
+        {
+          id: 210,
+          cat: "16. Сім'я та стосунки",
+          en: 'spouse',
+          ua: 'чоловік або дружина (один із подружжя)',
+          pos: 'noun',
+          exEn: 'Employees may bring their spouse to the company gala.',
+          exUa: 'Працівники можуть прийти на корпоративний вечір зі своїм чоловіком або дружиною.',
+        },
+
+        // 17. Ідіоми з кольорами
+        {
+          id: 211,
+          cat: '17. Ідіоми з кольорами',
+          en: 'black sheep',
+          ua: "«біла ворона», паршива вівця (хтось відмінний/незручний у сім'ї)",
+          pos: 'idiom',
+          exEn: 'He was always considered the black sheep of the family.',
+          exUa: 'Його завжди вважали «білою вороною» в родині.',
+        },
+        {
+          id: 212,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to be caught red-handed',
+          ua: 'бути спійманим на гарячому',
+          pos: 'idiom',
+          exEn: 'The thief was caught red-handed stealing the jewelry.',
+          exUa: 'Злодія спіймали на гарячому під час крадіжки прикрас.',
+        },
+        {
+          id: 213,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to tell a white lie',
+          ua: 'збрехати на благо, невинна брехня',
+          pos: 'idiom',
+          exEn: "I told a white lie so I wouldn't hurt her feelings.",
+          exUa: 'Я сказав невинну брехню, щоб не образити її почуття.',
+        },
+        {
+          id: 214,
+          cat: '17. Ідіоми з кольорами',
+          en: 'silver lining',
+          ua: 'промінь надії, позитивний бік у поганій ситуації',
+          pos: 'idiom',
+          exEn: 'Every cloud has a silver lining.',
+          exUa: 'Немає лиха без добра.',
+        },
+        {
+          id: 215,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to be green with envy',
+          ua: 'позеленіти від заздрості',
+          pos: 'idiom',
+          exEn: 'She was green with envy when she saw my new apartment.',
+          exUa: 'Вона позеленіла від заздрості, коли побачила мою нову квартиру.',
+        },
+        {
+          id: 216,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to paint the town red',
+          ua: 'гучно відсвяткувати, піти в загул, розважитися',
+          pos: 'idiom',
+          exEn: 'After passing our exams, we went out to paint the town red.',
+          exUa: 'Після складання іспитів ми пішли гучно відсвяткувати.',
+        },
+        {
+          id: 217,
+          cat: '17. Ідіоми з кольорами',
+          en: 'gray area',
+          ua: '«сіра зона», неоднозначне питання без чітких правил',
+          pos: 'idiom',
+          exEn: 'Copyright on AI art is still a legal gray area.',
+          exUa: 'Авторське право на мистецтво, створене ШІ, досі є юридичною «сірою зоною».',
+        },
+        {
+          id: 218,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to be born with a silver spoon in one’s mouth',
+          ua: "народитися в багатій сім'ї («зі срібною ложкою в роті»)",
+          pos: 'idiom',
+          exEn: 'He never had to work hard; he was born with a silver spoon in his mouth.',
+          exUa: 'Йому ніколи не доводилося важко працювати — він народився в заможній родині.',
+        },
+        {
+          id: 219,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to roll out the red carpet',
+          ua: 'влаштувати пишний, урочистий прийом',
+          pos: 'idiom',
+          exEn: 'They rolled out the red carpet for the visiting dignitaries.',
+          exUa: 'Вони влаштували урочистий прийом для поважних гостей.',
+        },
+        {
+          id: 220,
+          cat: '17. Ідіоми з кольорами',
+          en: 'out of the blue',
+          ua: 'несподівано, раптово, як грім серед ясного неба',
+          pos: 'idiom',
+          exEn: 'An old friend called me completely out of the blue yesterday.',
+          exUa: 'Учора мені абсолютно несподівано зателефонував старий друг.',
+        },
+        {
+          id: 221,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to show your true colors',
+          ua: 'показати своє справжнє обличчя / характер',
+          pos: 'idiom',
+          exEn: 'People often show their true colors during hard times.',
+          exUa: 'Люди часто показують своє справжнє обличчя у важкі часи.',
+        },
+        {
+          id: 222,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to feel blue',
+          ua: 'сумувати, хандрити',
+          pos: 'idiom',
+          exEn: 'Whenever I feel blue, I listen to upbeat music.',
+          exUa: 'Щоразу, коли я сумую, я слухаю бадьору музику.',
+        },
+        {
+          id: 223,
+          cat: '17. Ідіоми з кольорами',
+          en: 'the grass is always greener',
+          ua: 'добре там, де нас нема («у сусіда трава зеленіша»)',
+          pos: 'idiom',
+          exEn: 'He keeps changing jobs because he thinks the grass is always greener.',
+          exUa: 'Він постійно змінює роботу, бо думає, що деінде завжди краще.',
+        },
+        {
+          id: 224,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to be in the red',
+          ua: 'бути в збитках / у боргах / у мінусі',
+          pos: 'idiom',
+          exEn: 'The company has been in the red for two consecutive quarters.',
+          exUa: 'Компанія працює у збиток вже два квартали поспіль.',
+        },
+        {
+          id: 225,
+          cat: '17. Ідіоми з кольорами',
+          en: 'a black-tie event',
+          ua: 'урочистий захід із суворим вечірнім дрес-кодом',
+          pos: 'noun phrase',
+          exEn: 'The charity gala is a formal black-tie event.',
+          exUa: 'Благодійний вечір — це офіційний захід із вечірнім дрес-кодом.',
+        },
+        {
+          id: 226,
+          cat: '17. Ідіоми з кольорами',
+          en: 'to give the green light',
+          ua: 'дати «зелене світло», дозволити розпочати проєкт',
+          pos: 'idiom',
+          exEn: 'Management finally gave the green light to our proposal.',
+          exUa: 'Керівництво нарешті дало «зелене світло» нашій пропозиції.',
+        },
+
+        // 18. Одяг та догляд за речами
+        {
+          id: 227,
+          cat: '18. Одяг та догляд за речами',
+          en: 'button up',
+          ua: 'застебнути на ґудзики',
+          pos: 'phrasal verb',
+          exEn: "Button up your coat; it's freezing outside.",
+          exUa: 'Застебни пальто; надворі мороз.',
+        },
+        {
+          id: 228,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to zip up / unzip',
+          ua: 'застебнути / розстебнути блискавку',
+          pos: 'phrasal verb',
+          exEn: 'Zip up your jacket before going out into the wind.',
+          exUa: 'Застебни куртку на блискавку перед виходом на вітер.',
+        },
+        {
+          id: 229,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to shrink',
+          ua: 'сідати, зменшуватися в розмірі (після прання)',
+          pos: 'verb',
+          exEn: 'Be careful—that wool sweater will shrink in hot water.',
+          exUa: 'Обережно — цей вовняний светр сяде в гарячій воді.',
+        },
+        {
+          id: 230,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to lace up',
+          ua: 'зашнурувати (взуття)',
+          pos: 'phrasal verb',
+          exEn: 'He sat on the bench to lace up his running shoes.',
+          exUa: 'Він сів на лавку, щоб зашнурувати кросівки.',
+        },
+        {
+          id: 231,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to dress up / down',
+          ua: 'одягнутися ошатно / одягнутися повсякденно, простіше',
+          pos: 'phrasal verb',
+          exEn: "You don't need to dress up; it's just a casual dinner.",
+          exUa: "Тобі не обов'язково вбиратися ошатно; це просто звичайна вечеря.",
+        },
+        {
+          id: 232,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to layer up',
+          ua: 'одягнутися багатошарово (кілька шарів одягу)',
+          pos: 'phrasal verb',
+          exEn: "In winter, it's smart to layer up so you can stay warm.",
+          exUa: 'Узимку розумно одягатися багатошарово, щоб не змерзнути.',
+        },
+        {
+          id: 233,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to tuck in',
+          ua: 'заправити (сорочку в штани)',
+          pos: 'phrasal verb',
+          exEn: 'Tuck in your shirt for a neater appearance.',
+          exUa: 'Заправ сорочку, щоб виглядати охайніше.',
+        },
+        {
+          id: 234,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to roll up',
+          ua: 'підкотити (рукави, штанини)',
+          pos: 'phrasal verb',
+          exEn: 'He rolled up his sleeves and got to work.',
+          exUa: 'Він засукав рукави й взявся до роботи.',
+        },
+        {
+          id: 235,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to wear in',
+          ua: 'розносити (нове взуття / одяг)',
+          pos: 'phrasal verb',
+          exEn: 'New leather boots take a few days to wear in.',
+          exUa: 'Нові шкіряні черевики потрібно розношувати кілька днів.',
+        },
+        {
+          id: 236,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to tumble dry',
+          ua: 'сушити в сушильній машині',
+          pos: 'verb',
+          exEn: 'Check the label to see if you can tumble dry this dress.',
+          exUa: 'Перевірте етикетку, чи можна сушити цю сукню в сушильній машині.',
+        },
+        {
+          id: 237,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to remove stains',
+          ua: 'виводити плями',
+          pos: 'phrase',
+          exEn: 'This detergent easily removes tough coffee stains.',
+          exUa: 'Цей засіб легко виводить складні плями від кави.',
+        },
+        {
+          id: 238,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to steam',
+          ua: 'відпарювати (одяг)',
+          pos: 'verb',
+          exEn: 'I prefer to steam delicate silk blouses instead of ironing them.',
+          exUa: 'Я віддаю перевагу відпарюванню делікатних шовкових блузок замість прасування.',
+        },
+        {
+          id: 239,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to hand wash',
+          ua: 'прати вручну',
+          pos: 'verb',
+          exEn: 'Cashmere sweaters should always be hand washed in cold water.',
+          exUa: 'Кашемірові светри завжди слід прати вручну в холодній воді.',
+        },
+        {
+          id: 240,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to bleach',
+          ua: 'відбілювати',
+          pos: 'verb',
+          exEn: 'Do not bleach colored fabrics.',
+          exUa: 'Не відбілюйте кольорові тканини.',
+        },
+        {
+          id: 241,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to lint roll',
+          ua: 'чистити роликом від ворсу та шерсті',
+          pos: 'verb',
+          exEn: 'I have to lint roll my black coat every morning because of my cat.',
+          exUa: 'Мені доводиться чистити чорне пальто роликом щоранку через мого кота.',
+        },
+        {
+          id: 242,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to dry clean',
+          ua: 'здавати в хімчистку',
+          pos: 'verb',
+          exEn: 'You need to dry clean that tailored wool suit.',
+          exUa: 'Цей приталений вовняний костюм потрібно здавати в хімчистку.',
+        },
+        {
+          id: 243,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to soak',
+          ua: 'замочувати',
+          pos: 'verb',
+          exEn: 'Soak the stained shirt in cold water before washing.',
+          exUa: 'Замочіть заплямовану сорочку в холодній воді перед пранням.',
+        },
+        {
+          id: 244,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to machine wash',
+          ua: 'прати в пральній машині',
+          pos: 'verb',
+          exEn: 'You can machine wash these jeans on a gentle cycle.',
+          exUa: 'Ці джинси можна прати в пральній машині на делікатному режимі.',
+        },
+        {
+          id: 245,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to spot-clean',
+          ua: 'чистити локально (лише місце забруднення)',
+          pos: 'verb',
+          exEn: 'Spot-clean the sofa cushion with a damp cloth.',
+          exUa: 'Почистьте пляму на подушці дивана вологою ганчіркою.',
+        },
+        {
+          id: 246,
+          cat: '18. Одяг та догляд за речами',
+          en: 'to fold',
+          ua: 'складати (одяг)',
+          pos: 'verb',
+          exEn: 'Please fold your laundry neatly and put it in the drawer.',
+          exUa: 'Будь ласка, акуратно склади випраний одяг і поклади в шухляду.',
+        },
+
+        // 19. Благодійність та суспільство
+        {
+          id: 247,
+          cat: '19. Благодійність та суспільство',
+          en: 'altruism',
+          ua: 'альтруїзм, безкорислива турбота про інших',
+          pos: 'noun',
+          exEn: 'Volunteering at the shelter is a great act of altruism.',
+          exUa: 'Волонтерство у притулку — це чудовий прояв альтруїзму.',
+        },
+        {
+          id: 248,
+          cat: '19. Благодійність та суспільство',
+          en: 'contribution',
+          ua: 'внесок, пожертва',
+          pos: 'noun',
+          exEn: 'Every small contribution helps us support local families.',
+          exUa: 'Кожен невеликий внесок допомагає нам підтримувати місцеві родини.',
+        },
+        {
+          id: 249,
+          cat: '19. Благодійність та суспільство',
+          en: 'dedicate',
+          ua: 'присвячувати (час, життя, зусилля)',
+          pos: 'verb',
+          exEn: 'She dedicated her career to helping underprivileged children.',
+          exUa: "Вона присвятила свою кар'єру допомозі дітям із малозабезпечених сімей.",
+        },
+        {
+          id: 250,
+          cat: '19. Благодійність та суспільство',
+          en: 'dig deep',
+          ua: 'розщедритися, не поскупитися на пожертву',
+          pos: 'idiom',
+          exEn: 'We asked donors to dig deep for the emergency relief fund.',
+          exUa: 'Ми попросили благодійників не поскупитися для фонду екстреної допомоги.',
+        },
+        {
+          id: 251,
+          cat: '19. Благодійність та суспільство',
+          en: 'generosity',
+          ua: 'щедрість, великодушність',
+          pos: 'noun',
+          exEn: 'We are deeply grateful for your kindness and generosity.',
+          exUa: 'Ми глибоко вдячні за вашу доброту та щедрість.',
+        },
+        {
+          id: 252,
+          cat: '19. Благодійність та суспільство',
+          en: 'non-profit',
+          ua: 'неприбуткова організація',
+          pos: 'noun / adjective',
+          exEn: 'He works for an environmental non-profit organization.',
+          exUa: 'Він працює в екологічній неприбутковій організації.',
+        },
+        {
+          id: 253,
+          cat: '19. Благодійність та суспільство',
+          en: 'orphan',
+          ua: 'сирота',
+          pos: 'noun',
+          exEn: 'The charity builds homes and schools for war orphans.',
+          exUa: 'Благодійна організація будує будинки та школи для дітей-сиріт війни.',
+        },
+        {
+          id: 254,
+          cat: '19. Благодійність та суспільство',
+          en: 'philanthropy',
+          ua: 'філантропія, благодійність',
+          pos: 'noun',
+          exEn: 'The billionaire is famous for his global philanthropy.',
+          exUa: 'Мільярдер відомий своєю глобальною благодійністю.',
+        },
+        {
+          id: 255,
+          cat: '19. Благодійність та суспільство',
+          en: 'pledge donation',
+          ua: 'пообіцяти зробити пожертву / внесок',
+          pos: 'phrase',
+          exEn: 'Thousands of viewers pledged donations during the telethon.',
+          exUa: 'Тисячі глядачів пообіцяли зробити пожертви під час телемарафону.',
+        },
+        {
+          id: 256,
+          cat: '19. Благодійність та суспільство',
+          en: 'poverty',
+          ua: 'бідність, злидні',
+          pos: 'noun',
+          exEn: 'Education is one of the best ways to reduce poverty.',
+          exUa: 'Освіта — один із найкращих способів подолання бідності.',
+        },
+        {
+          id: 257,
+          cat: '19. Благодійність та суспільство',
+          en: 'raise awareness',
+          ua: 'підвищувати обізнаність, привертати увагу до проблеми',
+          pos: 'phrase',
+          exEn: 'The campaign aims to raise awareness about mental health.',
+          exUa: "Кампанія має на меті підвищити обізнаність щодо психічного здоров'я.",
+        },
+        {
+          id: 258,
+          cat: '19. Благодійність та суспільство',
+          en: 'shelter',
+          ua: 'притулок (для тварин, бездомних, постраждалих)',
+          pos: 'noun',
+          exEn: 'They adopted a rescue dog from the local animal shelter.',
+          exUa: 'Вони взяли собаку з місцевого притулку для тварин.',
+        },
+
+        // 20. Злочини
+        {
+          id: 259,
+          cat: '20. Злочини',
+          en: 'pickpocketing',
+          ua: 'кишенькова крадіжка',
+          pos: 'noun',
+          exEn: 'Beware of pickpocketing in crowded tourist areas.',
+          exUa: 'Остерігайтеся кишенькових крадіжок у людних туристичних місцях.',
+        },
+        {
+          id: 260,
+          cat: '20. Злочини',
+          en: 'fraud',
+          ua: 'шахрайство, афера',
+          pos: 'noun',
+          exEn: 'He was arrested for credit card fraud.',
+          exUa: 'Його заарештували за шахрайство з кредитними картками.',
+        },
+        {
+          id: 261,
+          cat: '20. Злочини',
+          en: 'kidnapping',
+          ua: 'викрадення людини (з метою викупу)',
+          pos: 'noun',
+          exEn: 'The police successfully rescued the victim of the kidnapping.',
+          exUa: 'Поліція успішно врятувала жертву викрадення.',
+        },
+        {
+          id: 262,
+          cat: '20. Злочини',
+          en: 'burglary',
+          ua: 'крадіжка зі зломом (проникнення в житло)',
+          pos: 'noun',
+          exEn: 'Installing an alarm system helps prevent burglary.',
+          exUa: 'Встановлення сигналізації допомагає запобігти крадіжці зі зломом.',
+        },
+        {
+          id: 263,
+          cat: '20. Злочини',
+          en: 'arson',
+          ua: 'підпал (навмисний)',
+          pos: 'noun',
+          exEn: 'Fire investigators determined that the blaze was caused by arson.',
+          exUa: 'Слідчі встановили, що причиною пожежі став навмисний підпал.',
+        },
+        {
+          id: 264,
+          cat: '20. Злочини',
+          en: 'murder',
+          ua: 'навмисне вбивство',
+          pos: 'noun / verb',
+          exEn: 'The detective solved the murder mystery after months of work.',
+          exUa: 'Детектив розкрив таємницю вбивства після місяців роботи.',
+        },
+        {
+          id: 265,
+          cat: '20. Злочини',
+          en: 'mugging',
+          ua: 'вуличне пограбування (з нападом)',
+          pos: 'noun',
+          exEn: 'Avoid walking alone down dark alleys to reduce the risk of mugging.',
+          exUa: 'Уникайте прогулянок наодинці темними провулками, щоб знизити ризик пограбування.',
+        },
+        {
+          id: 266,
+          cat: '20. Злочини',
+          en: 'rape',
+          ua: 'зґвалтування',
+          pos: 'noun / verb',
+          exEn: 'The court handed down a strict sentence for the crime of rape.',
+          exUa: 'Суд виніс суворий вирок за злочин зґвалтування.',
+        },
+        {
+          id: 267,
+          cat: '20. Злочини',
+          en: 'hijacking',
+          ua: 'викрадення транспорту (літака, автобуса)',
+          pos: 'noun',
+          exEn: 'Airport security was tightened to prevent hijacking.',
+          exUa: 'Безпеку в аеропорту посилили, щоб запобігти викраденню літаків.',
+        },
+        {
+          id: 268,
+          cat: '20. Злочини',
+          en: 'theft',
+          ua: 'крадіжка (загальний термін)',
+          pos: 'noun',
+          exEn: 'Car theft has decreased significantly in this neighborhood.',
+          exUa: 'Крадіжки автомобілів у цьому районі значно зменшилися.',
+        },
+        {
+          id: 269,
+          cat: '20. Злочини',
+          en: 'smuggling',
+          ua: 'контрабанда',
+          pos: 'noun',
+          exEn: 'Customs officers stopped a smuggling operation at the border.',
+          exUa: 'Митники зупинили операцію з контрабанди на кордоні.',
+        },
+        {
+          id: 270,
+          cat: '20. Злочини',
+          en: 'manslaughter',
+          ua: 'ненавмисне вбивство',
+          pos: 'noun',
+          exEn: 'The driver was charged with vehicular manslaughter.',
+          exUa: 'Водія звинуватили в ненавмисному вбивстві внаслідок ДТП.',
+        },
+        {
+          id: 271,
+          cat: '20. Злочини',
+          en: 'shoplifting',
+          ua: 'крадіжка в магазині',
+          pos: 'noun',
+          exEn: 'Security cameras are installed to deter shoplifting.',
+          exUa: 'Камери спостереження встановлені для запобігання крадіжкам у магазині.',
+        },
+
+        // 21. Розслідування та суд
+        {
+          id: 272,
+          cat: '21. Розслідування та суд',
+          en: 'acquit',
+          ua: 'виправдати (у суді)',
+          pos: 'verb',
+          exEn: 'The jury voted to acquit the defendant due to lack of evidence.',
+          exUa: 'Присяжні проголосували за виправдання підсудного через брак доказів.',
+        },
+        {
+          id: 273,
+          cat: '21. Розслідування та суд',
+          en: 'convict',
+          ua: 'визнати винним, засудити',
+          pos: 'verb',
+          exEn: 'He was convicted of tax evasion and fined heavily.',
+          exUa: 'Його визнали винним в ухиленні від сплати податків і оштрафували.',
+        },
+        {
+          id: 274,
+          cat: '21. Розслідування та суд',
+          en: 'crack a case',
+          ua: 'розкрити справу / злочин',
+          pos: 'idiom',
+          exEn: 'A single fingerprint helped investigators crack the case.',
+          exUa: 'Один відбиток пальця допоміг слідчим розкрити справу.',
+        },
+        {
+          id: 275,
+          cat: '21. Розслідування та суд',
+          en: 'evidence',
+          ua: 'докази, свідчення',
+          pos: 'noun (uncountable)',
+          exEn: 'Police are still collecting forensic evidence at the scene.',
+          exUa: 'Поліція досі збирає криміналістичні докази на місці події.',
+        },
+        {
+          id: 276,
+          cat: '21. Розслідування та суд',
+          en: 'get away with',
+          ua: 'уникнути покарання, вийти сухим із води',
+          pos: 'phrasal verb',
+          exEn: 'Nobody should get away with breaking the law.',
+          exUa: 'Ніхто не повинен уникати покарання за порушення закону.',
+        },
+        {
+          id: 277,
+          cat: '21. Розслідування та суд',
+          en: 'hypothesizing',
+          ua: 'висунення гіпотез, припущення',
+          pos: 'noun / verb',
+          exEn: "Detectives spent hours hypothesizing about the suspect's motive.",
+          exUa: 'Детективи годинами висували гіпотези щодо мотиву підозрюваного.',
+        },
+        {
+          id: 278,
+          cat: '21. Розслідування та суд',
+          en: 'intriguing',
+          ua: 'інтригуючий, захоплюючий, загадковий',
+          pos: 'adjective',
+          exEn: 'That is a very intriguing theory about what happened.',
+          exUa: 'Це дуже інтригуюча теорія про те, що сталося.',
+        },
+        {
+          id: 279,
+          cat: '21. Розслідування та суд',
+          en: 'manhunt',
+          ua: 'розшук (масштабна операція із затримання злочинця)',
+          pos: 'noun',
+          exEn: 'Police launched a nationwide manhunt for the escaped prisoner.',
+          exUa: "Поліція розпочала загальнонаціональний розшук в'язня-втікача.",
+        },
+        {
+          id: 280,
+          cat: '21. Розслідування та суд',
+          en: 'puzzle',
+          ua: 'головоломка, загадка; спантеличувати',
+          pos: 'noun / verb',
+          exEn: 'The missing witness remains the biggest puzzle in the case.',
+          exUa: 'Зниклий свідок залишається найбільшою загадкою у цій справі.',
+        },
+        {
+          id: 281,
+          cat: '21. Розслідування та суд',
+          en: 'seek out',
+          ua: 'розшукувати, цілеспрямовано шукати',
+          pos: 'phrasal verb',
+          exEn: 'Lawyers sought out expert witnesses to testify in court.',
+          exUa: 'Адвокати розшукали свідків-експертів для дачі показань у суді.',
+        },
+        {
+          id: 282,
+          cat: '21. Розслідування та суд',
+          en: 'speculating',
+          ua: 'міркування, будування здогадок (без точних фактів)',
+          pos: 'noun / verb',
+          exEn: 'Reporters are speculating about the outcome of the trial.',
+          exUa: 'Журналісти будують здогадки щодо результату судового процесу.',
+        },
+        {
+          id: 283,
+          cat: '21. Розслідування та суд',
+          en: 'threat',
+          ua: 'загроза, погроза',
+          pos: 'noun',
+          exEn: 'The witness received an anonymous threat before testifying.',
+          exUa: 'Свідок отримав анонімну погрозу перед дачею свідчень.',
+        },
+        {
+          id: 284,
+          cat: '21. Розслідування та суд',
+          en: 'trial',
+          ua: 'судовий процес, розгляд справи в суді',
+          pos: 'noun',
+          exEn: 'The high-profile trial lasted for three weeks.',
+          exUa: 'Гучний судовий процес тривав три тижні.',
+        },
+        {
+          id: 285,
+          cat: '21. Розслідування та суд',
+          en: 'verdict',
+          ua: 'вердикт, вирок присяжних / суду',
+          pos: 'noun',
+          exEn: 'After two days of deliberation, the jury reached a verdict.',
+          exUa: 'Після двох днів нарад присяжні винесли вердикт.',
+        },
+
+        // 22. Сильні прикметники (Extreme Adjectives)
+        {
+          id: 286,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'staggering',
+          ua: 'приголомшливий, неймовірний (про цифри, масштаб)',
+          pos: 'extreme adjective',
+          exEn: 'The project cost a staggering 50 million dollars.',
+          exUa: 'Проєкт коштував приголомшливі 50 мільйонів доларів.',
+        },
+        {
+          id: 287,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'scorching',
+          ua: 'пекучий, нестерпно спекотний',
+          pos: 'extreme adjective',
+          exEn: 'It was scorching hot in July, reaching 40 degrees.',
+          exUa: 'У липні була пекуча спека, температура сягала 40 градусів.',
+        },
+        {
+          id: 288,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'gorgeous',
+          ua: 'розкішний, прекрасний, чудовий',
+          pos: 'extreme adjective',
+          exEn: 'What a gorgeous sunset over the sea!',
+          exUa: 'Який розкішний захід сонця над морем!',
+        },
+        {
+          id: 289,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'exhausting',
+          ua: 'виснажливий, надзвичайно втомливий',
+          pos: 'extreme adjective',
+          exEn: 'Climbing the mountain was an exhausting experience.',
+          exUa: 'Сходження на гору було виснажливим випробуванням.',
+        },
+        {
+          id: 290,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'ecstatic',
+          ua: 'у нестямі від радості, в екстазі',
+          pos: 'extreme adjective',
+          exEn: 'She was ecstatic when she got accepted to Oxford.',
+          exUa: 'Вона була на сьомому небі від щастя, коли вступила до Оксфорду.',
+        },
+        {
+          id: 291,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'fascinated',
+          ua: 'зачарований, надзвичайно зацікавлений',
+          pos: 'extreme adjective',
+          exEn: "The children were fascinated by the magician's tricks.",
+          exUa: 'Діти були зачаровані фокусами ілюзіоніста.',
+        },
+        {
+          id: 292,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'hilarious',
+          ua: 'уморительно смішний, реготливий',
+          pos: 'extreme adjective',
+          exEn: 'That comedy show was absolutely hilarious!',
+          exUa: 'Те комедійне шоу було неймовірно смішним!',
+        },
+        {
+          id: 293,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'terrifying',
+          ua: 'жахливий, моторошний',
+          pos: 'extreme adjective',
+          exEn: 'Being stuck in an elevator is a terrifying experience.',
+          exUa: 'Застрягти в ліфті — це жахливе відчуття.',
+        },
+        {
+          id: 294,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'awful',
+          ua: 'жахливий, огидний, дуже поганий',
+          pos: 'extreme adjective',
+          exEn: 'The weather was awful, so we stayed indoors.',
+          exUa: 'Погода була жахливою, тому ми залишилися вдома.',
+        },
+        {
+          id: 295,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'furious',
+          ua: 'розлючений, оскаженілий',
+          pos: 'extreme adjective',
+          exEn: 'He was furious when he found out he had been lied to.',
+          exUa: 'Він був розлючений, коли дізнався, що йому збрехали.',
+        },
+        {
+          id: 296,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'disgusting',
+          ua: 'огидний, мерзенний',
+          pos: 'extreme adjective',
+          exEn: 'The smell coming from the garbage bin was disgusting.',
+          exUa: 'Запах зі сміттєвого бака був огидним.',
+        },
+        {
+          id: 297,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'starving',
+          ua: 'дуже голодний, помираю з голоду',
+          pos: 'extreme adjective',
+          exEn: "When is dinner ready? I'm starving!",
+          exUa: 'Коли буде готова вечеря? Я вмираю з голоду!',
+        },
+        {
+          id: 298,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'devastating',
+          ua: 'руйнівний, нищівний, приголомшливий',
+          pos: 'extreme adjective',
+          exEn: 'The earthquake had a devastating impact on the city.',
+          exUa: 'Землетрус мав руйнівні наслідки для міста.',
+        },
+        {
+          id: 299,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'huge',
+          ua: 'величезний, гігантський',
+          pos: 'extreme adjective',
+          exEn: 'They live in a huge house with a swimming pool.',
+          exUa: 'Вони живуть у величезному будинку з басейном.',
+        },
+        {
+          id: 300,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'enormous',
+          ua: 'велетенський, колосальний',
+          pos: 'extreme adjective',
+          exEn: 'Managing an international event requires an enormous effort.',
+          exUa: 'Організація міжнародної події вимагає колосальних зусиль.',
+        },
+        {
+          id: 301,
+          cat: '22. Сильні прикметники (Extreme)',
+          en: 'freezing',
+          ua: 'крижаний, страшенно холодний',
+          pos: 'extreme adjective',
+          exEn: "Put on a warm scarf—it's freezing outside!",
+          exUa: 'Одягни теплий шарф — надворі крижаний холод!',
+        },
+
+        // 23. Кар'єра та фінанси
+        {
+          id: 302,
+          cat: "23. Кар'єра та фінанси",
+          en: 'aptitude',
+          ua: 'здібність, хист, схильність до чогось',
+          pos: 'noun',
+          exEn: 'She showed a natural aptitude for foreign languages.',
+          exUa: 'Вона проявила природний хист до іноземних мов.',
+        },
+        {
+          id: 303,
+          cat: "23. Кар'єра та фінанси",
+          en: 'attain',
+          ua: 'досягати, здобувати (рівень, ступінь, мету)',
+          pos: 'verb',
+          exEn: 'He worked hard to attain a high level of fluency.',
+          exUa: 'Він наполегливо працював, щоб досягти високого рівня вільного володіння мовою.',
+        },
+        {
+          id: 304,
+          cat: "23. Кар'єра та фінанси",
+          en: 'credentials',
+          ua: 'кваліфікація, дипломи, рекомендації',
+          pos: 'noun (plural)',
+          exEn: 'Please upload your academic credentials with your resume.',
+          exUa: 'Будь ласка, завантажте свої документи про освіту разом із резюме.',
+        },
+        {
+          id: 305,
+          cat: "23. Кар'єра та фінанси",
+          en: 'hands-on experience',
+          ua: 'практичний досвід (отриманий на практиці)',
+          pos: 'noun phrase',
+          exEn: 'Internships give students valuable hands-on experience.',
+          exUa: 'Стажування дає студентам цінний практичний досвід.',
+        },
+        {
+          id: 306,
+          cat: "23. Кар'єра та фінанси",
+          en: 'income brackets',
+          ua: 'категорії / діапазони рівня доходів',
+          pos: 'noun phrase',
+          exEn: 'Tax rates vary across different income brackets.',
+          exUa: 'Податкові ставки різняться залежно від категорій рівня доходів.',
+        },
+        {
+          id: 307,
+          cat: "23. Кар'єра та фінанси",
+          en: 'job acquisition',
+          ua: 'працевлаштування, отримання роботи',
+          pos: 'noun phrase',
+          exEn: 'Networking plays a key role in successful job acquisition.',
+          exUa: 'Нетворкінг відіграє ключову роль в успішному працевлаштуванні.',
+        },
+        {
+          id: 308,
+          cat: "23. Кар'єра та фінанси",
+          en: 'pursue',
+          ua: "займатися чимось, будувати (кар'єру), переслідувати мету",
+          pos: 'verb',
+          exEn: 'She moved to London to pursue a career in finance.',
+          exUa: "Вона переїхала до Лондона, щоб будувати кар'єру у сфері фінансів.",
+        },
+        {
+          id: 309,
+          cat: "23. Кар'єра та фінанси",
+          en: 'transferable skills',
+          ua: 'універсальні навички (які можна застосувати в різних сферах)',
+          pos: 'noun phrase',
+          exEn: 'Communication and time management are vital transferable skills.',
+          exUa: 'Комунікація та тайм-менеджмент — це важливі універсальні навички.',
+        },
+        {
+          id: 310,
+          cat: "23. Кар'єра та фінанси",
+          en: 'wages',
+          ua: 'заробітна плата (зазвичай погодинна або тижнева)',
+          pos: 'noun',
+          exEn: 'Workers demanded higher hourly wages and safer conditions.',
+          exUa: 'Працівники вимагали вищої погодинної оплати та безпечніших умов.',
+        },
+        {
+          id: 311,
+          cat: "23. Кар'єра та фінанси",
+          en: 'work one’s way up',
+          ua: "поступово просуватися кар'єрними сходами (з низів)",
+          pos: 'idiom',
+          exEn: 'She started as an intern and worked her way up to CEO.',
+          exUa: 'Вона починала як стажерка і поступово доросла до генерального директора.',
+        },
+      ];
+
+      // App State
+      const STORAGE_KEY = 'vocab_b2_mastered_ids_v1';
+      const THEME_KEY = 'vocab_b2_theme_v1';
+
+      let state = {
+        selectedCategory: 'ALL',
+        onlyUnlearned: false,
+        swapSides: false, // false: EN -> UA, true: UA -> EN
+        deck: [],
+        currentIndex: 0,
+        isFlipped: false,
+        masteredIds: new Set(),
+        viewMode: 'cards', // 'cards' | 'list'
+        searchQuery: '',
+        revealAllList: false,
+      };
+
+      // DOM Elements
+      const els = {
+        categorySelect: document.getElementById('category-select'),
+        toggleUnlearned: document.getElementById('toggle-unlearned'),
+        unlearnedDot: document.getElementById('unlearned-dot'),
+        swapSidesBtn: document.getElementById('swap-sides-btn'),
+        swapLabel: document.getElementById('swap-label'),
+        shuffleBtn: document.getElementById('shuffle-btn'),
+        resetProgressBtn: document.getElementById('reset-progress-btn'),
+        statMastered: document.getElementById('stat-mastered'),
+        statRemaining: document.getElementById('stat-remaining'),
+        statTotal: document.getElementById('stat-total'),
+        tabCards: document.getElementById('tab-cards'),
+        tabList: document.getElementById('tab-list'),
+        viewCards: document.getElementById('view-cards'),
+        viewList: document.getElementById('view-list'),
+        emptyState: document.getElementById('empty-state'),
+        emptyShowAllBtn: document.getElementById('empty-show-all-btn'),
+        cardStage: document.getElementById('card-stage'),
+        cardCounter: document.getElementById('card-counter'),
+        deckProgressBar: document.getElementById('deck-progress-bar'),
+        flashcardWrapper: document.getElementById('flashcard-wrapper'),
+        flashcardInner: document.getElementById('flashcard-inner'),
+        frontCategory: document.getElementById('front-category'),
+        frontStatusBadge: document.getElementById('front-status-badge'),
+        frontLangHint: document.getElementById('front-lang-hint'),
+        frontText: document.getElementById('front-text'),
+        backPos: document.getElementById('back-pos'),
+        backLangHint: document.getElementById('back-lang-hint'),
+        backText: document.getElementById('back-text'),
+        backExampleEn: document.getElementById('back-example-en'),
+        backExampleUa: document.getElementById('back-example-ua'),
+        speakFrontBtn: document.getElementById('speak-front-btn'),
+        speakBackBtn: document.getElementById('speak-back-btn'),
+        prevBtn: document.getElementById('prev-btn'),
+        nextBtn: document.getElementById('next-btn'),
+        stillLearningBtn: document.getElementById('still-learning-btn'),
+        masteredBtn: document.getElementById('mastered-btn'),
+        searchInput: document.getElementById('search-input'),
+        revealAllListBtn: document.getElementById('reveal-all-list-btn'),
+        wordsListContainer: document.getElementById('words-list-container'),
+        themeToggle: document.getElementById('theme-toggle'),
+        iconSun: document.getElementById('icon-sun'),
+        iconMoon: document.getElementById('icon-moon'),
+        toast: document.getElementById('toast'),
+      };
+
+      // Initialize Application
+      function init() {
+        loadProgress();
+        initTheme();
+        populateCategories();
+        rebuildDeck(false);
+        attachEvents();
+      }
+
+      // Load mastered IDs from localStorage
+      function loadProgress() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const arr = JSON.parse(saved);
+            if (Array.isArray(arr)) {
+              state.masteredIds = new Set(arr);
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load progress from localStorage:', e);
+        }
+      }
+
+      // Save mastered IDs to localStorage
+      function saveProgress() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify([...state.masteredIds]),
+          );
+        } catch (e) {
+          console.warn('Could not save progress:', e);
+        }
+      }
+
+      // Theme Handling
+      function initTheme() {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        const prefersDark =
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+        applyTheme(isDark);
+      }
+
+      function applyTheme(isDark) {
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          els.iconSun.classList.remove('hidden');
+          els.iconMoon.classList.add('hidden');
+        } else {
+          document.documentElement.classList.remove('dark');
+          els.iconSun.classList.add('hidden');
+          els.iconMoon.classList.remove('hidden');
+        }
+      }
+
+      // Populate Category Dropdown
+      function populateCategories() {
+        const categories = [
+          ...new Set(VOCABULARY_DATA.map((item) => item.cat)),
+        ];
+        els.categorySelect.innerHTML = '';
+
+        const allOption = document.createElement('option');
+        allOption.value = 'ALL';
+        allOption.textContent = `Усі теми (${VOCABULARY_DATA.length} слів та виразів)`;
+        els.categorySelect.appendChild(allOption);
+
+        categories.forEach((cat) => {
+          const count = VOCABULARY_DATA.filter((i) => i.cat === cat).length;
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = `${cat} (${count})`;
+          els.categorySelect.appendChild(opt);
+        });
+      }
+
+      // Build Filtered Deck
+      function rebuildDeck(keepPosition = false) {
+        let filtered = VOCABULARY_DATA.filter((item) => {
+          const matchCat =
+            state.selectedCategory === 'ALL' ||
+            item.cat === state.selectedCategory;
+          const matchUnlearned =
+            !state.onlyUnlearned || !state.masteredIds.has(item.id);
+          return matchCat && matchUnlearned;
+        });
+
+        state.deck = filtered;
+        if (!keepPosition || state.currentIndex >= state.deck.length) {
+          state.currentIndex = 0;
+        }
+        state.isFlipped = false;
+        updateStats();
+        renderCard();
+        if (state.viewMode === 'list') {
+          renderList();
+        }
+      }
+
+      // Update Progress Stats
+      function updateStats() {
+        const scopeItems =
+          state.selectedCategory === 'ALL'
+            ? VOCABULARY_DATA
+            : VOCABULARY_DATA.filter((i) => i.cat === state.selectedCategory);
+
+        const total = scopeItems.length;
+        const mastered = scopeItems.filter((i) =>
+          state.masteredIds.has(i.id),
+        ).length;
+        const remaining = total - mastered;
+
+        els.statTotal.textContent = total;
+        els.statMastered.textContent = mastered;
+        els.statRemaining.textContent = remaining;
+      }
+
+      // Render Current Flashcard
+      function renderCard() {
+        // Reset flip state visually
+        els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
+
+        if (state.deck.length === 0) {
+          els.cardStage.classList.add('hidden');
+          els.emptyState.classList.remove('hidden');
+          els.emptyState.classList.add('flex');
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+        els.emptyState.classList.remove('flex');
+        els.cardStage.classList.remove('hidden');
+
+        const card = state.deck[state.currentIndex];
+        const isMastered = state.masteredIds.has(card.id);
+
+        // Counter & Progress
+        els.cardCounter.textContent = `Картка ${state.currentIndex + 1} з ${state.deck.length}`;
+        const pct = ((state.currentIndex + 1) / state.deck.length) * 100;
+        els.deckProgressBar.style.width = `${pct}%`;
+
+        // Category & Mastered Badge
+        els.frontCategory.textContent = card.cat;
+        if (isMastered) {
+          els.frontStatusBadge.classList.remove('hidden');
+        } else {
+          els.frontStatusBadge.classList.add('hidden');
+        }
+
+        // Front vs Back based on swapSides
+        if (!state.swapSides) {
+          els.frontLangHint.textContent = 'ENGLISH';
+          els.frontText.textContent = card.en;
+          els.backLangHint.textContent = 'ПЕРЕКЛАД УКРАЇНСЬКОЮ';
+          els.backText.textContent = card.ua;
+        } else {
+          els.frontLangHint.textContent = 'УКРАЇНСЬКА';
+          els.frontText.textContent = card.ua;
+          els.backLangHint.textContent = 'ENGLISH';
+          els.backText.textContent = card.en;
+        }
+
+        els.backPos.textContent = card.pos;
+        els.backExampleEn.textContent = card.exEn;
+        els.backExampleUa.textContent = card.exUa;
+      }
+
+      // Flip Card
+      function flipCard() {
+        if (state.deck.length === 0) return;
+        state.isFlipped = !state.isFlipped;
+        els.flashcardInner.classList.toggle('rotate-y-180', state.isFlipped);
+      }
+
+      // Navigate Cards
+      function nextCard() {
+        if (state.deck.length === 0) return;
+        state.isFlipped = false;
+        state.currentIndex = (state.currentIndex + 1) % state.deck.length;
+        renderCard();
+      }
+
+      function prevCard() {
+        if (state.deck.length === 0) return;
+        state.isFlipped = false;
+        state.currentIndex =
+          (state.currentIndex - 1 + state.deck.length) % state.deck.length;
+        renderCard();
+      }
+
+      // Mark Card as Mastered / Still Learning
+      function markCard(mastered) {
+        if (state.deck.length === 0) return;
+        const currentCard = state.deck[state.currentIndex];
+
+        if (mastered) {
+          state.masteredIds.add(currentCard.id);
+          showToast('Позначено як вивчене ✓');
+        } else {
+          state.masteredIds.delete(currentCard.id);
+          showToast('Залишено для повторення ↻');
+        }
+
+        saveProgress();
+        updateStats();
+
+        if (state.onlyUnlearned && mastered) {
+          // Card leaves the unlearned deck
+          rebuildDeck(true);
+        } else {
+          nextCard();
+        }
+      }
+
+      // Shuffle Deck (Fisher-Yates)
+      function shuffleDeck() {
+        if (state.deck.length <= 1) return;
+        for (let i = state.deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+        }
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        renderCard();
+        showToast('Картки перемішано 🔀');
+      }
+
+      // Web Speech API Pronunciation
+      function speakEnglish(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Озвучування не підтримується вашим браузером');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        // Clean slashes or placeholder text like "smb" / "smth" for natural pronunciation
+        const cleanText = text
+          .replace(/\bsmb\b/gi, 'somebody')
+          .replace(/\bsmth\b/gi, 'something')
+          .replace(/\//g, ', ');
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      // Render List View
+      function renderList() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const items = VOCABULARY_DATA.filter((item) => {
+          const matchCat =
+            state.selectedCategory === 'ALL' ||
+            item.cat === state.selectedCategory;
+          const matchUnlearned =
+            !state.onlyUnlearned || !state.masteredIds.has(item.id);
+          const matchQuery =
+            !q ||
+            item.en.toLowerCase().includes(q) ||
+            item.ua.toLowerCase().includes(q) ||
+            item.cat.toLowerCase().includes(q);
+          return matchCat && matchUnlearned && matchQuery;
+        });
+
+        els.wordsListContainer.innerHTML = '';
+
+        if (items.length === 0) {
+          els.wordsListContainer.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500">
+            Нічого не знайдено за вашим запитом.
+          </div>
+        `;
+          return;
+        }
+
+        items.forEach((item) => {
+          const isMastered = state.masteredIds.has(item.id);
+          const cardEl = document.createElement('div');
+          cardEl.className =
+            'bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition cursor-pointer flex flex-col justify-between gap-2.5';
+
+          cardEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 block mb-0.5">${item.cat}</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${item.en}</h3>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="list-speak-btn p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition" title="Прослухати">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </button>
+              <button type="button" class="list-master-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                isMastered
+                  ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-emerald-600'
+              }">
+                ${isMastered ? '✓ Вивчено' : 'Вивчити'}
+              </button>
+            </div>
+          </div>
+
+          <div class="translation-box ${state.revealAllList ? '' : 'hidden'} pt-2 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">${item.ua}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 italic">«${item.exEn}»</p>
+          </div>
+          <p class="tap-hint ${state.revealAllList ? 'hidden' : ''} text-xs text-slate-400 dark:text-slate-500">
+            Натисніть на картку, щоб відкрити переклад
+          </p>
+        `;
+
+          // Toggle translation reveal on card click
+          cardEl.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const box = cardEl.querySelector('.translation-box');
+            const hint = cardEl.querySelector('.tap-hint');
+            box.classList.toggle('hidden');
+            hint.classList.toggle('hidden');
+          });
+
+          // Audio button
+          cardEl
+            .querySelector('.list-speak-btn')
+            .addEventListener('click', (e) => {
+              e.stopPropagation();
+              speakEnglish(item.en);
+            });
+
+          // Master toggle button
+          cardEl
+            .querySelector('.list-master-btn')
+            .addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (state.masteredIds.has(item.id)) {
+                state.masteredIds.delete(item.id);
+              } else {
+                state.masteredIds.add(item.id);
+              }
+              saveProgress();
+              updateStats();
+              renderList();
+            });
+
+          els.wordsListContainer.appendChild(cardEl);
+        });
+      }
+
+      // Toast Helper
+      let toastTimer;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2200);
+      }
+
+      // Event Listeners
+      function attachEvents() {
+        // Flip card on click
+        els.flashcardWrapper.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          flipCard();
+        });
+
+        // Audio buttons
+        els.speakFrontBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.deck.length)
+            speakEnglish(state.deck[state.currentIndex].en);
+        });
+        els.speakBackBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.deck.length)
+            speakEnglish(state.deck[state.currentIndex].en);
+        });
+
+        // Prev / Next
+        els.prevBtn.addEventListener('click', prevCard);
+        els.nextBtn.addEventListener('click', nextCard);
+
+        // Mastered / Still Learning
+        els.masteredBtn.addEventListener('click', () => markCard(true));
+        els.stillLearningBtn.addEventListener('click', () => markCard(false));
+
+        // Category change
+        els.categorySelect.addEventListener('change', (e) => {
+          state.selectedCategory = e.target.value;
+          rebuildDeck(false);
+        });
+
+        // Toggle Only Unlearned
+        els.toggleUnlearned.addEventListener('click', () => {
+          state.onlyUnlearned = !state.onlyUnlearned;
+          els.toggleUnlearned.classList.toggle(
+            'border-indigo-500',
+            state.onlyUnlearned,
+          );
+          els.toggleUnlearned.classList.toggle(
+            'bg-indigo-50',
+            state.onlyUnlearned,
+          );
+          els.toggleUnlearned.classList.toggle(
+            'dark:bg-indigo-950/50',
+            state.onlyUnlearned,
+          );
+          els.unlearnedDot.classList.toggle(
+            'bg-indigo-600',
+            state.onlyUnlearned,
+          );
+          els.unlearnedDot.classList.toggle(
+            'bg-slate-400',
+            !state.onlyUnlearned,
+          );
+          rebuildDeck(false);
+        });
+
+        els.emptyShowAllBtn.addEventListener('click', () => {
+          state.onlyUnlearned = false;
+          els.toggleUnlearned.classList.remove(
+            'border-indigo-500',
+            'bg-indigo-50',
+            'dark:bg-indigo-950/50',
+          );
+          els.unlearnedDot.classList.remove('bg-indigo-600');
+          els.unlearnedDot.classList.add('bg-slate-400');
+          rebuildDeck(false);
+        });
+
+        // Swap sides
+        els.swapSidesBtn.addEventListener('click', () => {
+          state.swapSides = !state.swapSides;
+          els.swapLabel.textContent = state.swapSides ? 'UA → EN' : 'EN → UA';
+          state.isFlipped = false;
+          renderCard();
+        });
+
+        // Shuffle
+        els.shuffleBtn.addEventListener('click', shuffleDeck);
+
+        // Reset progress (two-step confirmation without confirm()/alert())
+        let resetConfirmPending = false;
+        let resetTimer;
+        els.resetProgressBtn.addEventListener('click', () => {
+          if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            els.resetProgressBtn.textContent =
+              'Натисніть ще раз для підтвердження';
+            els.resetProgressBtn.classList.add(
+              'text-rose-600',
+              'font-semibold',
+            );
+            resetTimer = setTimeout(() => {
+              resetConfirmPending = false;
+              els.resetProgressBtn.textContent = 'Скинути прогрес';
+              els.resetProgressBtn.classList.remove(
+                'text-rose-600',
+                'font-semibold',
+              );
+            }, 3500);
+          } else {
+            clearTimeout(resetTimer);
+            resetConfirmPending = false;
+            els.resetProgressBtn.textContent = 'Скинути прогрес';
+            els.resetProgressBtn.classList.remove(
+              'text-rose-600',
+              'font-semibold',
+            );
+            state.masteredIds.clear();
+            saveProgress();
+            rebuildDeck(false);
+            showToast('Прогрес очищено');
+          }
+        });
+
+        // View Tabs (Cards vs List)
+        els.tabCards.addEventListener('click', () => {
+          state.viewMode = 'cards';
+          els.tabCards.className =
+            'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+          els.tabList.className =
+            'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          els.viewCards.classList.remove('hidden');
+          els.viewCards.classList.add('flex');
+          els.viewList.classList.add('hidden');
+          els.viewList.classList.remove('flex');
+          rebuildDeck(true);
+        });
+
+        els.tabList.addEventListener('click', () => {
+          state.viewMode = 'list';
+          els.tabList.className =
+            'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+          els.tabCards.className =
+            'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          els.viewList.classList.remove('hidden');
+          els.viewList.classList.add('flex');
+          els.viewCards.classList.add('hidden');
+          els.viewCards.classList.remove('flex');
+          renderList();
+        });
+
+        // List search & reveal all
+        els.searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderList();
+        });
+
+        els.revealAllListBtn.addEventListener('click', () => {
+          state.revealAllList = !state.revealAllList;
+          renderList();
+        });
+
+        // Dark / Light theme toggle
+        els.themeToggle.addEventListener('click', () => {
+          const isDark = !document.documentElement.classList.contains('dark');
+          applyTheme(isDark);
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (state.viewMode !== 'cards') return;
+          if (
+            ['INPUT', 'SELECT', 'TEXTAREA'].includes(
+              document.activeElement.tagName,
+            )
+          )
+            return;
+
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            flipCard();
+          } else if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            nextCard();
+          } else if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            prevCard();
+          } else if (e.key === '1') {
+            markCard(false);
+          } else if (e.key === '2') {
+            markCard(true);
+          }
+        });
+
+        // Touch swipe support on mobile for flashcard
+        let touchStartX = 0;
+        els.flashcardWrapper.addEventListener(
+          'touchstart',
+          (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+          },
+          { passive: true },
+        );
+
+        els.flashcardWrapper.addEventListener(
+          'touchend',
+          (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 55) {
+              if (diff < 0) nextCard();
+              else prevCard();
+            }
+          },
+          { passive: true },
+        );
+      }
+
+      // Run on load
+      window.addEventListener('DOMContentLoaded', init);
+    </script>
+  </body>
+</html>
