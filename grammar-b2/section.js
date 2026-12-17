@@ -8,6 +8,7 @@ import {
   CAUSATIVE_TENSES,
   COLOR_MAP,
   COLOR_STYLES,
+  PASSIVE_TENSES,
   PATTERNS,
   SHIFTS,
   TIME_SHIFTS,
@@ -105,8 +106,7 @@ export function renderTensesGrid(items, searchQuery = '') {
 
 export function renderTable(headers, rows, searchQuery = '') {
   const highlightText = (text) => highlightTextWithQuery(text, searchQuery);
-  const formatMultiline = (text) =>
-    formatMultilineWithQuery(text, searchQuery);
+  const formatMultiline = (text) => formatMultilineWithQuery(text, searchQuery);
   return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
               <div class="overflow-x-auto">
